@@ -1,0 +1,18 @@
+# Supabase का मुफ़्त प्रोजेक्ट 7 दिन बिना इस्तेमाल के रुक जाता है।
+# ये रोज़ एक बार डेटाबेस से वर्ज़न पूछकर उसे चालू रखता है (कोई डेटा नहीं पढ़ता/बदलता)।
+name: Supabase keep-alive
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping
+        run: |
+          curl -sS -m 30 -X POST 'https://xszalplsqxmvwpdjozng.supabase.co/rest/v1/rpc/kh_ver' \
+            -H 'apikey: sb_publishable_kB655NByP2wJvXh-HiFYiA_jh2S5hm_' \
+            -H 'Content-Type: application/json' -d '{"p":"0000"}' -w '\nHTTP %{http_code}\n' | tee out.txt
+          grep -q 'HTTP 200' out.txt
