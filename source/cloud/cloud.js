@@ -3,6 +3,7 @@
 import {initializeApp} from 'firebase/app';
 import {initializeAuth,inMemoryPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,connectAuthEmulator} from 'firebase/auth';
 import {initializeFirestore,memoryLocalCache,connectFirestoreEmulator,collection,doc,query,where,onSnapshot,getDoc,getDocFromServer,getDocs,getDocsFromServer,setDoc,deleteDoc,updateDoc,writeBatch,deleteField,FieldPath,waitForPendingWrites,limit} from 'firebase/firestore';
+import {getMessaging,getToken,isSupported} from 'firebase/messaging';
 const COL=['tasks','logs','att','notes'],MAPS={st:1,redo:1,rd:1};
 /* config चार हिस्सों में: pub सब पढ़ें, boss ओनर-मैनेजर, priv अपना-अपना, pins सिर्फ ओनर */
 const PUB=['staff','depts','tpl','perm'],BOSS=['sug','no','ai','bk'],PRIV=['box'];
@@ -74,10 +75,35 @@ function listen(){const C=cut(),Q=[['tasks',mine('tasks',where('o','==',true))],
 function lost(e){if(!me)return;console.warn('lost',e?.code);out(true);dispatchEvent(new CustomEvent('kicked'))}
 const empty=()=>{const D=store.blank();Object.assign(D.config.main,{ownerPin:'x',managerPin:null,staff:[],depts:[],tpl:[]});return D};
 const clean=()=>{store.DB=empty();store.rev++;base=Object.fromEntries(COL.map(c=>[c,{}]));cfgBase={};pins=null;months=new Set();ready=false};
-async function out(now){const w=me;stop();me=null;clean();if(!w)return;if(!now)await Promise.race([waitForPendingWrites(fs).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);if(!me)await signOut(auth).catch(()=>{})}
+async function out(now){const w=me;stop();me=null;cfgPush=null;state='';clean();if(!w)return;if(!now)await Promise.race([waitForPendingWrites(fs).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);if(!me)await signOut(auth).catch(()=>{})}
+const uidOf=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const timed=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),ms))]);
 
+/* ---------- phone पर notification: सिर्फ Firebase, कोई अलग server नहीं ----------
+   config/push में एक चाबी है जो सिर्फ notification भेज सकती है (setup file बनाती है)। push में हर phone का पता। */
+let acc=null,cfgPush=null,myTok='',state='';
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function oauth(){if(acc&&acc.x>Date.now())return acc.t;const now=Math.floor(Date.now()/1000),e=o=>b64(new TextEncoder().encode(JSON.stringify(o)));
+ const h=e({alg:'RS256',typ:'JWT'})+'.'+e({iss:cfgPush.email,scope:'https://www.googleapis.com/auth/firebase.messaging',aud:'https://oauth2.googleapis.com/token',iat:now-60,exp:now+3000});
+ const k=await crypto.subtle.importKey('pkcs8',Uint8Array.from(atob(cfgPush.key.replace(/-----[^-]+-----|\s/g,'')),c=>c.charCodeAt(0)),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
+ const s=b64(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',k,new TextEncoder().encode(h)));
+ const r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion='+h+'.'+s});if(!r.ok)throw{code:'oauth '+r.status};const j=await r.json();acc={t:j.access_token,x:Date.now()+45*6e4};return acc.t}
+async function shoot(token,t,b,g){const r=await fetch(`https://fcm.googleapis.com/v1/projects/${app.options.projectId}/messages:send`,{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+await oauth(),'Content-Type':'application/json'},body:JSON.stringify({message:{token,data:{t,b:b.slice(0,300),g},webpush:{headers:{Urgency:'high',TTL:'86400'}}}})});return r.ok?'ok':r.status}
+const setState=s=>{if(state!==s){state=s;ping()}};
+/* इस phone का पता लेकर अपने नाम से रखना */
+async function register(){const w=me;if(!w)return;const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;const tok=window.__TOK||await getToken(getMessaging(app),{serviceWorkerRegistration:reg});if(!tok||me!==w)throw{code:'token'};myTok=tok;
+ await setDoc(doc(fs,'push',(await sha(tok)).slice(0,40)),{token:tok,sid:w.sid,role:w.role==='team'?'team':'boss',ms:Date.now()});setState('on')}
+async function pushInit(){const w=me;cfgPush=null;acc=null;state='';try{const d=(await getDoc(doc(fs,'config','push'))).data();if(!d?.key||me!==w)return;cfgPush=d;if(!('Notification'in window)||!('serviceWorker'in navigator)||!(window.__TOK||await isSupported()))return setState('no');
+  if(Notification.permission==='denied')return setState('block');if(Notification.permission!=='granted')return setState('ask');await register()}catch(e){console.warn('push',e?.code||e)}}
+
 export const cloud={
+ push:{get state(){return state},get ready(){return !!cfgPush},
+  /* बटन दबाने पर: इजाज़त माँगना */
+  async ask(){const p=await Notification.requestPermission();if(p!=='granted'){setState(p==='denied'?'block':'ask');return false}try{await register();return true}catch(e){console.warn('push',e?.code||e);return false}},
+  /* to = मेंबर की id, 'boss' (ओनर+मैनेजर) या 'me' (जाँच) */
+  async send(to,t,b){if(!cfgPush||!me)return 0;const q=to==='me'?null:to==='boss'?where('role','==','boss'):where('sid','==',to);
+   const D=q?(await getDocs(query(collection(fs,'push'),q))).docs:[],T=q?D.map(d=>[d.data().token,d.ref]):[[myTok]];let n=0;
+   for(const [k,ref] of T){if(!k||(q&&k===myTok))continue;const r=await shoot(k,t,b,uidOf());if(r==='ok')n++;else if(r===404&&ref&&me?.role!=='team')deleteDoc(ref).catch(()=>{});else console.warn('push',r)}return n}},
  /* 'new' = पहली बार, 'ready' = PIN डालो, 'nokey' = पूरा link चाहिए, 'badkey' = link गलत */
  async start(s){store=s;clean();
   const h=/[#&]k=([\w-]{16,})/.exec(location.hash)?.[1];try{if(h)localStorage.setItem('prachi-key',h);key=h||localStorage.getItem('prachi-key')||''}catch{key=h||''}
@@ -89,11 +115,11 @@ export const cloud={
  async login(pin){let r;try{r=await timed(signInWithEmailAndPassword(auth,...await cred(pin)),15000)}catch(e){throw{code:/invalid|not-found|wrong/.test(e.code)?'pin':/too-many/.test(e.code)?'many':'net'}}
   const u=await timed(getDocFromServer(doc(fs,'users',r.user.uid)),15000).catch(()=>{throw{code:'net'}});if(!u.exists()){signOut(auth).catch(()=>{});throw{code:'pin'}}
   clean();me={...u.data(),uid:r.user.uid};try{if(me.role==='owner')await timed(readPins(),15000);await timed(listen(),25000);ready=true}catch(e){await out(true);throw{code:'net'}}
-  if(me.role!=='team')setTimeout(sweep,4000);return me.sid},
+  if(me.role!=='team')setTimeout(sweep,4000);setTimeout(pushInit,600);return me.sid},
  /* पहली बार: ओनर का खाता, फिर सारे विभाग और काम की लिस्ट */
  async create(owner,manager){const [m,p]=await cred(owner);let r;try{r=await createUserWithEmailAndPassword(auth,m,p)}catch(e){if(e.code!=='auth/email-already-in-use')throw e;r=await signInWithEmailAndPassword(auth,m,p)}
   const uid=r.user.uid,b=writeBatch(fs);b.set(doc(fs,'users',uid),{role:'owner',sid:'owner'});b.set(doc(fs,'meta','shop'),{owner:uid,proof:await sha(key+':proof')});await b.commit();
-  await setDoc(doc(fs,'config','pins'),{pin:{owner},uid:{owner:uid}});const D=store.blank();clean();store.DB=D;Object.assign(D.config.main,{ownerPin:owner,managerPin:manager||null});me={role:'owner',sid:'owner',uid};pins={pin:{owner},uid:{owner:uid},want:{owner}};ready=true;flush();await waitForPendingWrites(fs);await chain;await listen();return 'owner'},
+  await setDoc(doc(fs,'config','pins'),{pin:{owner},uid:{owner:uid}});const D=store.blank();clean();store.DB=D;Object.assign(D.config.main,{ownerPin:owner,managerPin:manager||null});me={role:'owner',sid:'owner',uid};pins={pin:{owner},uid:{owner:uid},want:{owner}};ready=true;flush();await waitForPendingWrites(fs);await chain;await listen();setTimeout(pushInit,600);return 'owner'},
  flush,out,idle:async()=>{await chain;await waitForPendingWrites(fs)},
  /* पुराने महीने: माँगने पर ही आते हैं */
  async older(ym){if(!me||months.has(ym)||ym!=='all'&&ym+'-01'>=cut())return;months.add(ym);try{for(const c of ['tasks','logs','att']){const s=await getDocs(ym==='all'?mine(c):mine(c,where('date','>=',ym+'-01'),where('date','<=',ym+'-31')));flush();for(const d of s.docs)if(!(d.id in store.DB[c]))store.DB[c][d.id]=base[c][d.id]=d.data()}store.rev++;ping()}catch(e){months.delete(ym);throw e}},

@@ -31,6 +31,17 @@ service cloud.firestore {
     match /config/priv_manager { allow read, write: if on() && u().role == 'manager'; }
     match /config/pins { allow read, write: if owner(); }
 
+    // notification भेजने की चाबी: सिर्फ app के अंदर वालों को, और app से कोई बदल नहीं सकता
+    match /config/push { allow read: if on(); }
+    // हर phone का पता
+    match /push/{id} {
+      allow read, delete: if boss();
+      allow read: if team() && (resource.data.role == 'boss' || resource.data.sid == u().sid);
+      allow create, update: if on() && request.resource.data.sid == u().sid
+        && request.resource.data.role == (u().role == 'team' ? 'team' : 'boss')
+        && request.resource.data.keys().hasOnly(['token', 'sid', 'role', 'ms']) && request.resource.data.token.size() < 600;
+    }
+
     match /tasks/{id} {
       allow read, write: if boss();
       allow read: if team() && resource.data.sids.hasAny([u().sid]);
