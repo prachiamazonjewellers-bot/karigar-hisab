@@ -20,21 +20,29 @@ export const works=id=>(store.cfg.tpl||[]).filter(x=>x.dept===id);
 export const short=n=>n.includes(' — ')?n.split(' — ')[1]:n;
 export const path=id=>{const a=[];let x=dep(id);while(x){a.unshift(short(x.name));x=dep(x.p)}return a.join(' › ')};
 /* gone = हटाया हुआ काम जिस पर कुछ हुआ था: लिस्ट में नहीं दिखता, पर हिसाब में गिना जाता है */
-const every=()=>once('every',()=>Object.entries(store.DB.tasks).map(([id,t])=>({...t,id})));
+/* own = मेंबर ने अपने मन से किया काम। उसी के log में title के साथ रहता है। */
+const owns=()=>once('owns',()=>{const m={};for(const [key,l] of Object.entries(store.DB.logs))if(l.own)m[l.tid]={id:l.tid,key,title:l.title||'अपना काम',dept:'',sids:[l.sid],pri:'h',per:'d',rep:false,date:l.date,due:'',st:{[l.sid]:l.s},redo:l.redo,gone:l.gone,own:true};return m});
+export const T=id=>store.DB.tasks[id]||owns()[id];
+export const putT=(id,o)=>{const w=owns()[id];if(!w)return store.put('tasks',id,o);const {st,title,redo,gone}=o,p={};if(st)p.s=st[w.sids[0]]||'n';if('title'in o)p.title=title;if('redo'in o)p.redo=redo;if('gone'in o)p.gone=gone;if(Object.keys(p).length)store.put('logs',w.key,p)};
+export const delT=id=>{const w=owns()[id];w?store.del('logs',w.key):store.del('tasks',id)};
+export const newOwn=(id,sid,o)=>store.put('logs',`${id}_${sid}_${day(0)}`,{tid:id,sid,date:day(0),own:1,s:'n',ms:Date.now(),...o});
+const every=()=>once('every',()=>[...Object.entries(store.DB.tasks).map(([id,t])=>({...t,id})),...Object.values(owns())]);
 export const tasks=()=>once('tasks',()=>every().filter(t=>!t.gone));
-export const lid=(t,s)=>`${t}_${s}_${pkey(per(store.DB.tasks[t]||{}),date())}`,log=(t,s)=>store.DB.logs[lid(t.id,s)]||{};
+export const lid=(t,s)=>T(t)?.key||`${t}_${s}_${pkey(per(T(t)||{}),date())}`,log=(t,s)=>store.DB.logs[lid(t.id,s)]||{};
 export const st=(t,s)=>log(t,s).s||(!t.rep&&t.st?.[s])||'n';
 const vis=(t,s,d)=>t.sids.includes(s)&&(t.rep?pkey(per(t),d)>=pkey(per(t),t.date)&&(!t.end||d<=t.end):pkey(per(t),t.date)===pkey(per(t),d)||!!store.DB.logs[`${t.id}_${s}_${pkey(per(t),d)}`]?.s||(d===day(0)&&t.date<d&&(t.st?.[s]||'n')!=='f'));
 const byS=s=>once('by'+s,()=>tasks().filter(t=>t.sids.includes(s)));
 export const list=(s,p)=>once('l'+s+(p||'')+view.off,()=>byS(s).filter(t=>(!p||per(t)===p)&&vis(t,s,date())).sort((a,b)=>(b.pri==='h')-(a.pri==='h')||(a.due||'9').localeCompare(b.due||'9')));
 export const sts=(s,p)=>list(s,p).map(t=>st(t,s)),done=a=>a.filter(k=>k==='f').length;
 export const score=s=>{const a=sts(s);return a.length?Math.round(a.reduce((n,k)=>n+ST[k][1],0)/a.length):0};
-export const setSt=(t,s,k)=>{store.put('logs',lid(t,s),{tid:t,sid:s,date:date(),s:k,...(k==='f'||k==='n'?{r:''}:{})});const T=store.DB.tasks[t];if(!T.rep&&!view.off)store.put('tasks',t,{st:{...T.st,[s]:k}})};
+export const setSt=(t,s,k)=>{if(T(t).own){store.put('logs',lid(t,s),{s:k});return}store.put('logs',lid(t,s),{tid:t,sid:s,date:date(),s:k,...(k==='f'||k==='n'?{r:''}:{})});const X=store.DB.tasks[t];if(!X.rep&&!view.off)store.put("tasks",t,{st:{...X.st,[s]:k}})};
 export const punches=s=>Object.entries(store.DB.att).filter(([,a])=>a.sid===s&&a.date===date()).map(([id,a])=>({...a,id})).sort((a,b)=>a.ms-b.ms);
 export function hours(s){let t=0,i=null;for(const p of punches(s)){if(p.k==='i')i??=p.ms;else if(i){t+=p.ms-i;i=null}}return t/36e5}
-export const names=a=>a.length>1&&a.length===staff().length?'सब':a.map(i=>man(i)?.name).filter(Boolean).join(', ');
+/* नाम के साथ जी */
+export const dn=s=>!s?'':/(^|\s)जी$/.test(s.name)||s.id==='owner'?s.name:s.name+' जी';
+export const names=a=>a.length>1&&a.length===staff().length?'सब':a.map(i=>dn(man(i))).filter(Boolean).join(', ');
 export function report(r){let o=`*${r?'शाम की रिपोर्ट':'आज का काम'} – ${date().split('-').reverse().join('/')}*\n`;
- for(const s of staff()){const L=list(s.id);if(!L.length)continue;o+=`\n*${s.name}*${r?` – ${score(s.id)}%`:''}\n`;
+ for(const s of staff()){const L=list(s.id);if(!L.length)continue;o+=`\n*${dn(s)}*${r?` – ${score(s.id)}%`:''}\n`;
   L.forEach((t,i)=>{const n=log(t,s.id).r;o+=`${i+1}. ${t.pri==='h'?'*ज़रूरी* ':''}${t.title}${per(t)==='d'?'':per(t)==='w'?' [हफ्ते का]':' [महीने का]'}${r?' → '+ST[st(t,s.id)][0]+(n?` (${n})`:''):t.due?` (आखिरी ${nice(t.due)})`:''}\n`})}return o}
 
 /* "राहुल और पूजा को झुमकी पैकिंग कल ज़रूरी, अमित को सफाई" → अलग-अलग काम */
@@ -51,9 +59,9 @@ export function hist(sid,ym){const out=[],T=day(0),[y,m]=ym.split('-').map(Numbe
  return out.sort((a,b)=>b.d.localeCompare(a.d))}
 export const came=(sid,ym)=>new Set(Object.values(store.DB.att).filter(a=>a.sid===sid&&a.k==='i'&&a.date.startsWith(ym)).map(a=>a.date)).size;
 /* जाँच के लिए रुके काम */
-export const waiting=()=>once('wait',()=>Object.entries(store.DB.logs).filter(([,l])=>l.c==='w'&&l.s==='f'&&store.DB.tasks[l.tid]&&!store.DB.tasks[l.tid].gone&&man(l.sid)).map(([key,l])=>({key,l,t:{...store.DB.tasks[l.tid],id:l.tid},s:man(l.sid)})).sort((a,b)=>(a.l.ft||0)-(b.l.ft||0)));
+export const waiting=()=>once('wait',()=>Object.entries(store.DB.logs).filter(([,l])=>l.c==='w'&&l.s==='f'&&T(l.tid)&&!T(l.tid).gone&&man(l.sid)).map(([key,l])=>({key,l,t:{...T(l.tid),id:l.tid},s:man(l.sid)})).sort((a,b)=>(a.l.ft||0)-(b.l.ft||0)));
 /* काम को आज/हफ्ता/महीना में ले जाना, अब तक की प्रगति और फोटो साथ रहती हैं */
-export function shift(id,p){const t=store.DB.tasks[id];if(per(t)===p)return;const old=t.sids.map(s=>[s,st({...t,id},s),store.DB.logs[lid(id,s)]]);store.put('tasks',id,{per:p,...(t.rep?{}:{date:day(0)})});for(const [s,k,l] of old)if(l||k!=='n')store.put('logs',lid(id,s),{...l,tid:id,sid:s,date:date(),s:k})}
+export function shift(id,p){const t=T(id);if(t.own||per(t)===p)return;const old=t.sids.map(s=>[s,st({...t,id},s),store.DB.logs[lid(id,s)]]);store.put('tasks',id,{per:p,...(t.rep?{}:{date:day(0)})});for(const [s,k,l] of old)if(l||k!=='n')store.put('logs',lid(id,s),{...l,tid:id,sid:s,date:date(),s:k})}
 
 /* अपने आप सुझाव: पहले किसको, कौन सा काम, कितने दिन में दिया था, उसी से सीखता है। इसमें AI या internet नहीं लगता। */
 const gap=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
@@ -66,7 +74,7 @@ const vocab=()=>once('voc',()=>{const s=new Set(),add=t=>{for(const w of nm(t).s
 export const best=A=>{const V=vocab(),N=new Set(staff().map(s=>nm(s.name.split(/\s+/)[0]))),sc=t=>nm(t).split(/\s+/).reduce((n,w)=>n+(N.has(w)?2:V.has(w)?1:0),0);let b=A[0]||'',m=sc(b);for(const t of A.slice(1)){const k=sc(t);if(k>m){m=k;b=t}}return b};
 /* पुराने कामों की लिस्ट: जो अभी चल रहे हैं उन्हें छोड़कर, इसी मेंबर के पहले */
 export const olds=sids=>once('old'+sids,()=>{const m=new Map();for(const t of tasks()){const k=nm(t.title),mine=t.sids.some(s=>sids.includes(s)),o=m.get(k);if(!o)m.set(k,{title:t.title,dept:t.dept||'',d:t.date,mine});else{o.mine||=mine;if(t.date>o.d)o.d=t.date}}
- return [...m.values()].filter(x=>!sids.every(s=>given(x.title,s))).sort((a,b)=>b.mine-a.mine||b.d.localeCompare(a.d)).slice(0,60)});
+ return [...m.values()].filter(x=>!(sids.length&&sids.every(s=>given(x.title,s)))).sort((a,b)=>b.mine-a.mine||b.d.localeCompare(a.d)).slice(0,60)});
 export const suggest=()=>once('sug',suggest1);
 function suggest1(){const H={},T=day(0);
  for(const t of tasks())if(!t.rep)for(const s of t.sids)if(man(s))(H[skey(t.title,s)]??={t,s,d:new Set()}).d.add(t.date);
@@ -79,10 +87,10 @@ export function parse(txt,F){let last=[];return txt.split(/[\n,]+/).map(x=>x.tri
  const out=[];let sids=[],pri=F.pri,rep=F.rep,pr=F.per,d=F.date,who=false,low=false;
  line=line.normalize('NFD').replace(/(^|\s)(?:(हर|इस)\s+)?(हफ\u093c?्त[ेा]|महीन[ेा])(?:\s+(?:का|के|की|में|भर|तक))?(?=\s|$)/,(_,a,h,w)=>{pr=w[0]==='ह'?'w':'m';if(h==='हर')rep=true;return a});
  for(const raw of line.trim().split(/\s+/)){const k=nm(raw);
-  const s=staff().find(s=>{const f=nm(s.name.split(/\s+/)[0]);return k===f||k===f+'को'});
+  const s=staff().find(s=>{const f=nm(s.name.split(/\s+/)[0]);return k===f||k===f+'को'||k===f+'जी'});
   if(s){if(!sids.includes(s.id))sids.push(s.id);who=true;continue}
   if(is(k,'सबको','सभी')){sids=staff().map(s=>s.id);who=true;continue}
-  if(who&&(is(k,'को','और','से')||staff().some(s=>sids.includes(s.id)&&s.name.split(/\s+/).slice(1).some(z=>nm(z)===k))))continue;
+  if(who&&(is(k,'को','और','से','जी')||staff().some(s=>sids.includes(s.id)&&s.name.split(/\s+/).slice(1).some(z=>nm(z)===k))))continue;
   who=false;
   if(is(k,'कम')&&/ज़रूरी|जरूरी/.test(line.normalize('NFC'))){low=true;continue}
   if(is(k,'ज़रूरी','अर्जेंट','urgent','jaruri','zaruri')){pri=low?'n':'h';continue}

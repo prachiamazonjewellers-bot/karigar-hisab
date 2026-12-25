@@ -25,7 +25,7 @@ export const store={rev:0,DB:cloud?blank():load(),demo:false,onfail(){},blank,
   if(this.DB!==was)return()=>{this.DB=was;this.save()};
   const C=JSON.parse(cfg),K=Object.keys({...C,...this.cfg}).filter(k=>JSON.stringify(C[k])!==JSON.stringify(this.cfg[k]));
   return()=>{const D=this.DB;for(const [c,id,old,o] of R.reverse()){const cur=D[c][id];if(!old){delete D[c][id];continue}if(!o||!cur){D[c][id]=old;continue}
-    const n={...cur};for(const k in o){if(MAPS[k]&&o[k]&&cur[k]){const m={...cur[k]},w=old[k]||{};for(const s of new Set([...Object.keys(o[k]),...Object.keys(w)]))if(o[k][s]!==w[s]){if(w[s]===undefined)delete m[s];else m[s]=w[s]}n[k]=m}else if(old[k]===undefined)delete n[k];else n[k]=old[k]}D[c][id]=n}
+    const n={...cur};for(const k in o){if(MAPS[k]&&o[k]&&cur[k]){const m={...cur[k]},w=old[k]||{};for(const s of new Set([...Object.keys(o[k]),...Object.keys(w)]))if(o[k][s]!==w[s]){if(w[s]===undefined)delete m[s];else m[s]=w[s]}n[k]=m}else if(old[k]===undefined)delete n[k];else n[k]=old[k]}/* टीम ओनर वाला निशान (दोबारा करो) खुद नहीं लगा सकती */if(c==='logs'&&n.c==='n'&&cloud?.role==='team')n.c='';D[c][id]=n}
    for(const k of K)if(C[k]===undefined)delete this.cfg[k];else this.cfg[k]=C[k];this.save()}},
  reload(){this.rev++;this.demo=false;this.DB=cloud?blank():load()}};
 if(!cloud)addEventListener('storage',e=>{if(e.key===KEY&&!store.demo){store.reload();dispatchEvent(new Event('data'))}});

@@ -16,7 +16,7 @@ with sync_playwright() as p:
         def a(s,q,w=250):s.g.locator(q).first.click();s.g.wait_for_timeout(w)
         def pin(s,x,w=2600):s.g.keyboard.type(x);s.g.wait_for_timeout(w)
         def R(s,q='#root'):return s.g.inner_text(q).replace('\n','|')
-        def give(s,i,txt):s.a('#bn [data-k=h]');s.a('#bn [data-a=compose]');s.g.locator('main [data-a=gvp]').nth(i).click();s.g.wait_for_timeout(200);s.g.fill('#cmd',txt);s.a('#send button.f');s.a('#send button.f',900)
+        def give(s,i,txt):s.a('#bn [data-k=h]');s.a('#bn [data-a=compose]');s.g.locator('main .nb[data-a=fs]').nth(i).click();s.g.wait_for_timeout(200);s.g.fill('#cmd',txt);s.a('#send button.f');s.a('#send button.f',900)
         def out(s):s.a('#bn button');s.a('#hb');s.a('.tri [data-a=out]',900)
         def boss(s,k):s.a('#bn [data-k=mn]');s.a(f'main [data-a=tab][data-k={k}]')
     print('बिना link:',Ph('x',U).R());print('गलत link (setup से पहले):',Ph('x',U+'#k=wrongwrongwrongwrong').R()[:40])
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     s.a('main .tbx');s.g.set_input_files('[data-photo=z]','/tmp/b.jpg');s.g.wait_for_timeout(1800);print('सोनू photo',s.R('#toast'))
     o.a('#bn [data-k=h]');print('ओनर home:',o.R('main'));o.boss('ck');o.g.wait_for_timeout(900);print('जाँच',o.R('main'),'img',o.g.locator('.ph img').count());o.a('[data-a=redo]');o.a('[data-a=redogo]',1200);s.a('#bn button');print('दोबारा→सोनू:',s.R('main'))
     # दो लोग एक ही काम पर, और undo से दूसरे का काम न मिटे
-    o.a('#bn [data-k=h]');o.a('#bn [data-a=compose]');o.a('main [data-a=gvall]');o.g.fill('#cmd','दुकान की सफाई');o.a('#send button.f');o.a('#send button.f',1500)
+    o.a('#bn [data-k=h]');o.a('#bn [data-a=compose]');o.a('main [data-a=fall]');o.g.fill('#cmd','दुकान की सफाई');o.a('#send button.f');o.a('#send button.f',1500)
     for x,k in [(s,'f'),(q,'h')]:x.g.locator('main .ln',has_text='सफाई').locator('.tbx').click();x.g.wait_for_timeout(200);x.a(f'.sheet [data-k={k}]',900)
     s.a('#toast [data-a=undo]',1200);o.a('#bn [data-k=h]');o.a('main [data-a=openp]');print('undo के बाद सोनू:',o.R('main')[-160:]);o.g.locator('.tabs button').nth(2).click();o.g.wait_for_timeout(300);print('पूजा आधा रहे:',o.R('main')[-120:])
     q.boss('at') if False else (q.a('#bn [data-k=mn]'),q.a('main [data-k=at]'),q.a('[data-a=punch]',900));m.boss('at');print('हाज़िरी मैनेजर में:',m.R('main'))

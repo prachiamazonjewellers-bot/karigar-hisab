@@ -25,7 +25,7 @@ with sync_playwright() as p:
         o.keyboard.press('Escape');a(o,'#bn [data-k=mn]');a(o,'main [data-k=s]');a(o,'main .p');o.fill('#pname',n);o.fill('#ppin',q);a(o,'#dlg .p',1800)
     seed();o.reload();o.wait_for_timeout(1800);pin(o,'1010')
     s=phone('sonu');pin(s,'3030');q=phone('pooja',False);pin(q,'4040');print('पूजा, पहले पूछे:',R(q)[:90]);q.screenshot(path='p0.png');a(q,'[data-a=nask]',900);print('Allow के बाद:',R(q,'#toast'),'नोटिफिकेशन चालू' in R(q))
-    def give(i,t):a(o,'#bn [data-k=h]');a(o,'#bn [data-a=compose]');o.locator('main [data-a=gvp]').nth(i).click();o.wait_for_timeout(200);o.fill('#cmd',t);a(o,'#send button.f');a(o,'#send button.f',400)
+    def give(i,t):a(o,'#bn [data-k=h]');a(o,'#bn [data-a=compose]');o.locator('main .nb[data-a=fs]').nth(i).click();o.wait_for_timeout(200);o.fill('#cmd',t);a(o,'#send button.f');a(o,'#send button.f',400)
     give(0,'पायल पर रेट डालना है');o.wait_for_timeout(5500);print('नया काम →',SENT);SENT.clear()
     give(0,'गलती से');a(o,'#toast [data-a=undo]');o.wait_for_timeout(5500);print('वापस लिया →',SENT)
     a(s,'#bn button');a(s,'main .tbx');a(s,'.sheet [data-k=f]');s.wait_for_timeout(5500);print('पूरा किया →',SENT);SENT.clear()
