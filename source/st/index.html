@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="hi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="viewport" content="width=424,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>प्राची स्टाफ़ टास्क</title>
 <meta name="claude:search" content="A Hindi staff task app for a jewellery shop, made for phones, in an iPhone-style liquid glass look with light and dark modes. One four-digit PIN opens the right panel: owner with every setting, manager for giving, removing and checking work, or team where each worker sees and ticks only their own tasks for today, the week and the month. Has a bottom icon bar, a side menu, attendance, a board and WhatsApp reports.">
 <script>
 /* थीम लाइट है; डार्क सिर्फ तब, जब चाँद वाला बटन दबाया हो */
+/* हर phone में एक ही नाप: screen को हमेशा 424 चौड़ा मानते हैं (ओनर के phone का नाप), छोटी-बड़ी screen पर सब बराबर अनुपात में दिखता है। टैबलेट पर अपना नाप। */
+if(Math.min(screen.width,screen.height)>=600)document.querySelector('meta[name=viewport]').content='width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content';
 window.__mode=()=>{let m=null;try{m=localStorage.getItem('prachi-mode')}catch{}document.documentElement.classList.toggle('dark',m==='dark');let c=document.querySelector('meta[name=theme-color]');if(!c){c=document.createElement('meta');c.name='theme-color';document.head.append(c)}c.content=m==='dark'?'#181c29':'#eef2fd'};__mode();
 </script>
 <link rel="stylesheet" href="theme.css">

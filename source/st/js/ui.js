@@ -108,8 +108,9 @@ const nav=()=>{const boss=role()!=='team',add=S.tab==='add',t=(k,l,a,o,c='')=>{c
  const mic=`<button class="mic ${S.hold||(S.mic&&S.auto)?'on':''}" data-a="mic" aria-label="दबाकर रखो और बोलो">${ico('mic')}</button>${live()}`;
  if(boss){const from=add?S.F.from||'+':'',cm=S.sheet?.k==='snap',dl=!cm&&(S.tab==='dl'||from==='d'),tm=!cm&&(['tm','p'].includes(S.tab)||from==='s'),bt=(k,l,a,on)=>`<button class="${on?'on':''}" ${a} ${on?'aria-current="page"':''}><i>${ico(k)}</i><span>${l}</span></button>`;
   return `<nav id="bn" class="b5">${bt('home','होम','data-a="tab" data-k="h"',S.tab==='h'&&S.sheet?.k!=='snap')}${bt('grid','विभाग','data-a="tab" data-k="dl"',dl)}<button class="plus ${from==='+'||S.sheet?.k==='snap'?'on':''}" data-a="snap" aria-label="फोटो खींचकर काम दो" ${from==='+'||S.sheet?.k==='snap'?'aria-current="page"':''}><i>${svg('<path d="M12 5v14M5 12h14"/>')}</i></button>${bt('h','टीम','data-a="tab" data-k="tm"',tm)}<span></span></nav>${crew().length?mic:''}`}
- const home=S.tab==='h';
- return `<nav id="bn">${t('home','होम','data-a="per" data-k="d"',home)}${t('more','मेन्यू','data-a="tri" data-m',S.sheet?.k==='tri'||!home)}</nav><label class="cam">${CAM}<input class="file" type="file" accept="image/*" capture="environment" data-own="new" aria-label="अपने काम की फोटो खींचो"></label>${mic}`};
+ /* टीम: होम, हाज़िरी, बीच में कैमरा, हिसाब, कोने में माइक। जो बंद हो उसकी जगह मेन्यू। */
+ const bt=(k,l,a,on)=>`<button class="${on?'on':''}" ${a} ${on?'aria-current="page"':''}><i>${ico(k)}</i><span>${l}</span></button>`,own=S.sheet?.k==='own',tb=k=>S.tab===k&&!own,more=()=>bt('more','मेन्यू','data-a="tri" data-m',S.sheet?.k==='tri');
+ return `<nav id="bn" class="b5">${bt('home','होम','data-a="per" data-k="d"',tb('h'))}${can('att')?bt('at','हाज़िरी','data-a="tab" data-k="at"',tb('at')):more()}<label class="plus cam ${own?'on':''}"><i>${CAM}</i><input class="file" type="file" accept="image/*" capture="environment" data-own="new" aria-label="अपने काम की फोटो खींचो"></label>${can('hist')?bt('ledger','हिसाब','data-a="tab" data-k="hs"',tb('hs')):can('att')?more():'<span></span>'}<span></span></nav>${mic}`};
 
 /* ---------- एक टीम के काम: ज़रूरी, फिर कम ज़रूरी ---------- */
 /* ऊपर बाकी काम (ज़रूरी पहले), नीचे हो गए काम: गलती से टिक लगी हो तो यहीं दिख जाए और वापस हो सके */
