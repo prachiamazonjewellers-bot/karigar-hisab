@@ -84,14 +84,14 @@ html body #bn{max-width:480px}html body #bn button{min-width:0;padding:8px 0}#tt
 /* ऊपर 3 लाइन: बाईं तरफ से ऊपर से नीचे तक पूरी panel */
 dialog.tri{inset:0 auto 0 0;z-index:40;margin:0;width:min(310px,82vw);height:100dvh;max-height:none;border:0;border-radius:0 28px 28px 0;background:#fff}
 dialog.tri .sheet{min-height:100%;padding:0;background:none;display:flex;flex-direction:column}
-.dw{min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(14px + env(safe-area-inset-bottom,0px))}.dw h1{margin:0;font-size:24px}.dwl{flex:1;margin-top:10px}.dw .ln{width:100%;min-height:76px;border-bottom:1px solid rgba(60,60,67,.14)}.dw .ln.out{border:0;border-top:1px solid rgba(60,60,67,.14);color:#d70015}.dw .out b{color:#d70015}.ini svg{width:25px;height:25px}
-html.dark dialog.tri{background:#141825}html.dark .dw .ln{border-color:rgba(255,255,255,.14)}html.dark .dw .out,html.dark .dw .out b{color:#ff6961}
+.dw{min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(14px + env(safe-area-inset-bottom,0px))}.dw h1{margin:0;font-size:24px}.dwl{flex:1;margin-top:10px}.dw .ln{width:100%;min-height:76px;border-bottom:1px solid rgba(60,60,67,.14)}.ini svg{width:25px;height:25px}
+html.dark dialog.tri{background:#141825}html.dark .dw .ln{border-color:rgba(255,255,255,.14)}
 html body #bn{max-width:400px}html body #bn button{font-size:12px}
 .pen{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ac)}.pen svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .edl{padding:14px 0;border-bottom:1px solid var(--bd)}.edl:last-child{border-bottom:0}html:root body .edl textarea{display:block;box-sizing:border-box;width:100%;margin-bottom:8px;padding:12px 14px;border:2px solid #007aff!important;border-radius:16px;background:#fff!important;color:#111318;font:inherit;font-size:17px;font-weight:600;line-height:1.4;resize:none}.edl textarea:focus{outline:3px solid rgba(0,122,255,.25)}html.dark:root body .edl textarea{background:#11141f!important;color:#f3f4f8}
 @media(max-height:480px){body:has(textarea:focus) :is(#bn,.mic,.send){display:none!important}}
 button.mic{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-html body .dw .ln.up{border-bottom:0;border-top:1px solid rgba(60,60,67,.14)}html.dark body .dw .ln.up{border-color:rgba(255,255,255,.14)}
+
 /* माइक: पट्टी के दाएँ, हर पेज पर एक ही जगह; दबाने पर भी वहीं */
 :root{--bw:min(calc(100vw - 24px),440px)}
 html body:has(button.mic) #bn{left:calc(50% - var(--bw)/2);right:auto;margin:0;width:calc(var(--bw) - 78px);max-width:none}
@@ -171,3 +171,5 @@ html body .dw .dwl .ln.here{border-color:var(--ac)}html body .dw .dwl .gx{flex:n
 html body .bxe{position:absolute;top:8px;right:6px;display:grid;place-items:center;width:46px;height:46px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:var(--mu);box-shadow:none}.bxe svg{width:20px;height:20px;fill:none}
 html body .bxa{display:grid;place-content:center;justify-items:center;gap:2px;box-sizing:border-box;width:100%;min-height:112px;height:auto;padding:10px;border:2px dashed var(--ac);border-radius:22px;background:none;color:var(--ac);font:inherit;font-size:16px;font-weight:600;box-shadow:none}.bxp{font-size:30px;line-height:1}html body .bxs{flex:none;display:grid;place-items:center;width:42px;height:42px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--ac);color:#fff;box-shadow:none}.bxs .bxp{font-size:24px}
 .bxk{display:flex;gap:10px;margin-bottom:6px}html body .bxk button{display:grid;place-items:center;flex:none;width:46px;height:46px;min-height:0;padding:0;border:0;border-radius:50%;color:#fff;box-shadow:none}.bxk svg{width:22px;height:22px;fill:none;stroke-width:3}
+/* मेन्यू के नीचे: अपडेट और लॉगआउट, सिर्फ निशान */
+.dwf{display:flex;gap:9px;margin-top:auto}html body .dwf button{position:relative;display:grid;place-items:center;flex:1 1 0;min-width:0;height:60px;min-height:60px;padding:0;border:0;border-radius:20px;background:#eaf1ff;color:#0062d1;box-shadow:none}html.dark body .dwf button{background:#22304c;color:#6fb1ff}html body .dwf .dwo{color:#d70015}html.dark body .dwf .dwo{color:#ff6961}.dwf svg{width:28px;height:28px;fill:none}html body .dwf button:disabled{opacity:.45}html body .dwf .new{position:absolute;top:10px;right:12px}
