@@ -169,7 +169,7 @@ const A={
  flip(){A.mode({k:document.documentElement.classList.contains('dark')?'light':'dark'})},mode(d){try{d.k?localStorage.setItem('prachi-mode',d.k):localStorage.removeItem('prachi-mode')}catch{}__mode()},
  punch(){const s=S.me,l=L.punches(s).at(-1),i=l?.k==='i',ms=Date.now(),id=uid();if(l?.k==='o')return toast('आज की हाज़िरी लग चुकी है');store.put('att',id,{sid:s,date:day(0),k:i?'o':'i',ms,t:L.clock(ms)});toast((i?'OUT लग गया ':'IN लग गया ')+L.clock(ms),()=>store.del('att',id))},
  /* एक टच: पूरा या वापस। फोटो ज़रूरी हो तो फोटो वाला पेज खुलता है। */
- st3(d){const T=L.T(d.t),l=store.DB.logs[L.lid(d.t,d.s)]||{},k=L.st({...T,id:d.t},d.s);if(d.k===k||(d.k==='h'&&k==='b'))return;if(k==='f'){if(doer(d.s)&&l.c==='y')return toast('ये काम पास हो चुका है');undoable('वापस बाकी काम में आ गया',()=>finish(d.t,d.s,d.k));return}if(d.k==='f'&&doer(d.s)&&T.ph&&!l.z){S.sheet={k:'ask',t:d.t,s:d.s};return}A.set({...d})},
+ st3(d){const T=L.T(d.t),l=store.DB.logs[L.lid(d.t,d.s)]||{},k=L.st({...T,id:d.t},d.s);if(d.k===k||(d.k==='h'&&k==='b'))return;if(k==='f'){if(doer(d.s)&&l.c==='y')return toast('ये काम पास हो चुका है');undoable('वापस बाकी काम में आ गया',()=>finish(d.t,d.s,d.k));return}if(d.k==='f'&&doer(d.s)&&T.ph&&!l.z){S.sheet={k:'foto',t:d.t,s:d.s};return}A.set({...d})},
  /* सुझाव: एक टच में दे दो */
  dno(){S.dn=!S.dn},sgo(){S.sug=!S.sug},
  /* + : कैमरा → फोटो → माइक अपने आप → फोटो के नीचे काम */
@@ -183,7 +183,7 @@ const A={
  giveto(d){S.sheet=null;S.F={...fresh(),sids:[d.id],from:'s'};S.tab='add'},
  aioff(){undoable('AI बंद कर दी',()=>{delete store.cfg.gk;store.save()})},
  newrep(){S.F={...fresh(),rep:true};S.tab='add'},
- ask(d){S.sheet={k:'ask',t:d.t,s:d.s}},info(d){S.sheet={k:doer(d.s)?'info':'edit',t:d.t,s:d.s}},
+ foto(d){S.sheet={k:'foto',t:d.t,s:d.s}},ask(d){S.sheet={k:'ask',t:d.t,s:d.s}},info(d){S.sheet={k:doer(d.s)?'info':'edit',t:d.t,s:d.s}},
  lp(d){if(d.n){S.sheet={k:'opt',id:d.n};return}S.sheet={k:'ask',t:d.t,s:d.s}},
  pass(d){const w=waits().find(x=>x.key===d.id);if(w)undoable('पास कर दिया',()=>{store.put('logs',d.id,{c:'y'});note(w.s.id,'पास हो गया: '+w.t.title,'h')})},passall(){const W=waits(),by={};if(!W.length)return;undoable(W.length+' काम पास कर दिए',()=>{for(const w of W){store.put('logs',w.key,{c:'y'});(by[w.s.id]??=[]).push(w)}for(const s in by)note(s,by[s].length>1?by[s].length+' काम पास हो गए':'पास हो गया: '+by[s][0].t.title,'h')})},redo(d){S.sheet={k:'redo',id:d.id}},
  redogo(d){const w=waits().find(x=>x.key===S.sheet.id);S.sheet=null;if(w)undoable('दोबारा करने को भेज दिया',()=>{const {t,s,l,key}=w;store.put('logs',key,{c:'n',s:'n',ft:0,rc:(l.rc||0)+1,z:undefined});L.putT(t.id,{redo:{...t.redo,[s.id]:d.v},...(t.rep?{}:{st:{...t.st,[s.id]:'n'}})});note(s.id,`दोबारा करो: ${t.title} (${d.v})`,'h')})},
@@ -273,7 +273,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.et==='box')
 async function addPic(f,k,tid,sid,id,now){let url;try{url=await shrink(f)}catch{return toast('ये फोटो नहीं खुली, दूसरी डालो')}
  try{await savePic(id,url,now)}catch{return toast('फोटो सेव नहीं हुई, फ़ोन में जगह देखो')}
  const T=L.T(tid);if(!T)return;const key=L.lid(tid,sid),add=()=>store.put('logs',key,{tid,sid,date:L.date(),s:L.st({...T,id:tid},sid),[k]:{id,t:now}});
- if(k==='z'&&doer(sid)){add();toast('फोटो सेव हो गई');if(L.st({...T,id:tid},sid)!=='f')S.sure={t:tid,s:sid}}else if(k==='z'){undoable('फोटो लग गई, काम पूरा',()=>{finish(tid,sid,'f');add()});if(S.sheet?.k==='ask')S.sheet=null}else{add();toast('पहले की फोटो लग गई')}draw()}
+ if(k==='z'&&doer(sid)){add();toast('फोटो सेव हो गई');if(L.st({...T,id:tid},sid)!=='f')S.sure={t:tid,s:sid}}else if(k==='z'){undoable('फोटो लग गई, काम पूरा',()=>{finish(tid,sid,'f');add()});if(['ask','foto'].includes(S.sheet?.k))S.sheet=null}else{add();toast('पहले की फोटो लग गई')}draw()}
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f,v=i=>$(i)?.value.trim()||'',c=store.cfg;
  if(f==='gk')return aiOn(v('gk'));
  if(f==='add')send();if(f==='think')return think();if(f==='nredo'&&v(f))A.redogo({v:v(f)});if(f==='bktext'&&v(f)){restore(v(f));$(f)&&($(f).value='')}
