@@ -20,6 +20,20 @@ export const staff=()=>store.cfg.staff,man=id=>id==='manager'?MAN:staff().find(s
 export const kids=p=>store.cfg.depts.filter(d=>(d.p||'')===p),dep=id=>store.cfg.depts.find(d=>d.id===id);
 export const works=id=>(store.cfg.tpl||[]).filter(x=>x.dept===id);
 export const short=n=>n.includes(' — ')?n.split(' — ')[1]:n;
+/* लाइन पढ़कर विभाग पहचानना: विभाग, उसके अंदर के नाम और वैरायटी, सबसे लंबा और सबसे अंदर वाला मेल जीतता है */
+export const guess=x=>{const t=' '+nm(x).replace(/[^\p{L}\p{M}\p{N} ]/gu,' ').replace(/\s+/g,' ')+' ',deep=d=>{let n=0;while(d?.p){n++;d=dep(d.p)}return n};let b='',m=0;for(const d of store.cfg.depts)for(const w of [short(d.name),...(d.v||[])]){const k=nm(w);if(k.length<3||!t.includes(' '+k+' '))continue;const s=k.length*10+deep(d);if(s>m){m=s;b=d.id}}return b};
+/* एक साँस में बोले कई काम अलग करना: "... करना है और ... करना है" */
+export const cut=t=>t.split(/(?<=\s(?:है|हैं|करो|दो|देना))\s+(?:(?:और|फिर|उसके बाद|साथ में)\s+)?(?=\S+\s+\S+)/).map(x=>x.trim()).filter(Boolean);
+export const called=t=>{const o=[];for(const w of nm(t).split(/\s+/))for(const s of [...staff(),MAN]){const f=nm(s.name.split(/\s+/)[0]);if((w===f||w===f+'को'||w===f+'जी')&&!o.includes(s.id))o.push(s.id)}return/(^|\s)(सबको|सभी)(\s|$)/.test(t)?staff().map(s=>s.id):o};
+/* लिस्ट वाले काम का पूरा नाम। f = ओनर ने खुद जोड़ा: जैसा लिखा वैसा, आगे वो चीज़ जिसके अंदर है ("पायल पैकिंग: डिब्बा लगाना है") */
+const verb=t=>/(ना|नी|ने|है|हैं|करो|दो|लो)$/.test(t.trim());
+export const tt=(x,d=dep(x.dept))=>{if(!d)return x.title;if(!x.f)return line(short(d.name),x.title);const t=x.title.trim(),w=/(ना|नी)$/.test(t)?t+' है':t,a=[];let y=d;while(y?.p){a.unshift(short(y.name));y=dep(y.p)}const p=a.slice(-2).join(' ');return p&&!t.includes(p)?p+': '+w:w};
+/* जो काम बाद में ग्रुप बन गया (उसके अंदर छोटे काम जुड़े), वो पूरा काम भी दिया जा सकता है */
+export const whole=d=>d?.t&&dep(d.p)?tt({title:d.t,f:d.tf,dept:d.p}):'';
+/* किसी चीज़ के अंदर नया जोड़ना: काम या वैरायटी हो तो पहले वो ग्रुप बनती है। ग्रुप की id लौटाता है। */
+export function inside(kd,i,uid){const c=store.cfg;if(kd==='dep')return i;const id=uid();
+ if(kd==='tpl'){const n=c.tpl.findIndex(x=>x.id===i),x=c.tpl[n];if(!x)return '';c.tpl.splice(n,1);c.depts.push({id,name:x.title,p:x.dept,...(verb(x.title)||!x.f?{t:x.title,...(x.f?{tf:1}:{})}:{})});return id}
+ const [d,n]=i.split('|'),v=dep(d)?.v,name=v?.[+n];if(!name)return '';v.splice(+n,1);c.depts.push({id,name,p:d});return id}
 export const path=id=>{const a=[];let x=dep(id);while(x){a.unshift(short(x.name));x=dep(x.p)}return a.join(' › ')};
 /* gone = हटाया हुआ काम जिस पर कुछ हुआ था: लिस्ट में नहीं दिखता, पर हिसाब में गिना जाता है */
 /* own = मेंबर ने अपने मन से किया काम। उसी के log में title के साथ रहता है। */
@@ -90,7 +104,7 @@ function suggest1(){const H={},T=day(0);
 export const idle=()=>once('idle',()=>{const T=day(0),last={},by={};for(const t of tasks()){const k=nm(t.title);if(!(last[k]>t.date))last[k]=t.date;for(const s of t.sids)if(s!=='manager'&&man(s)){const o=by[t.dept||'']??={};o[s]=(o[s]||0)+1}}
  if(!staff().length)return[];const live=new Set(tasks().filter(t=>t.rep||t.date>=T||(t.st&&t.sids.some(s=>(t.st[s]||'n')!=='f'))).map(t=>nm(t.title)));
  let h=0;for(const c of T)h=(h*31+c.charCodeAt(0))>>>0;const rnd=s=>{let x=h;for(const c of s)x=(x*33^c.charCodeAt(0))>>>0;return x};
- const P=(store.cfg.tpl||[]).map(x=>{const d=dep(x.dept);if(!d)return null;const title=line(d.name,x.title),k=nm(title);if(live.has(k))return null;const g=last[k]?gap(last[k],T):0;if(last[k]&&g<6)return null;return{title,dept:x.dept,g,r:rnd(k)}}).filter(Boolean).sort((a,b)=>(b.g>0)-(a.g>0)||a.r-b.r);
+ const P=(store.cfg.tpl||[]).map(x=>{const d=dep(x.dept);if(!d)return null;const title=tt(x,d),k=nm(title);if(live.has(k))return null;const g=last[k]?gap(last[k],T):0;if(last[k]&&g<6)return null;return{title,dept:x.dept,g,r:rnd(k)}}).filter(Boolean).sort((a,b)=>(b.g>0)-(a.g>0)||a.r-b.r);
  const used=new Set(),load=Object.fromEntries(staff().map(s=>[s.id,list(s.id,'d').length])),out=[];
  for(const x of P){let top=x.dept;while(dep(top)?.p)top=dep(top).p;if(used.has(top))continue;const o=Object.entries(by[x.dept]||{}).sort((a,b)=>b[1]-a[1])[0]?.[0],s=o||Object.entries(load).sort((a,b)=>a[1]-b[1])[0][0];if(hidden(skey(x.title,s)))continue;used.add(top);load[s]=(load[s]||0)+1;out.push({title:x.title,dept:x.dept,per:'d',pri:'h',rep:false,date:T,sids:[s],n:0,why:x.g?`${x.g} दिन से नहीं हुआ`:'काफी दिन से नहीं दिया'});if(out.length>=4)break}
  return out});

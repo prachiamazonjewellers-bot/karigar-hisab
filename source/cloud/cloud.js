@@ -125,7 +125,7 @@ export const cloud={
  flush,out,idle:async()=>{await chain;await waitForPendingWrites(fs)},
  /* पुराने महीने: माँगने पर ही आते हैं */
  async older(ym){if(!me||months.has(ym)||ym!=='all'&&ym+'-01'>=cut())return;months.add(ym);try{for(const c of ['tasks','logs','att']){const s=await getDocs(ym==='all'?mine(c):mine(c,where('date','>=',ym+'-01'),where('date','<=',ym+'-31')));flush();for(const d of s.docs)if(!(d.id in store.DB[c]))store.DB[c][d.id]=base[c][d.id]=d.data()}store.rev++;ping()}catch(e){months.delete(ym);throw e}},
- savePic:(id,u,t)=>setDoc(doc(fs,'photos',id),{u,t,sid:me.role==='team'?me.sid:'boss'}),
+ savePic:(id,u,t,sid)=>setDoc(doc(fs,'photos',id),{u,t,sid:me.role==='team'?me.sid:sid||'boss'}),
  getPic:async id=>(await getDoc(doc(fs,'photos',id))).data()?.u,
  get left(){return left},get role(){return me?.role}
 };
