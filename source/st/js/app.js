@@ -34,7 +34,7 @@ function draw(){if(S.me&&!inside(S.me))S.me=null;paint($('root'),screen());const
 const go=()=>{draw();scrollTo(0,0);document.querySelector('.tabs [aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'})};
 
 let undoFn=null,tm;
-function toast(m,undo){undoFn=undo||null;$('toast').innerHTML=`<span class="gx">${esc(m)}</span>${undo?'<button class="s" data-a="undo">वापस लो</button>':'<span></span>'}`;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>{$('toast').hidden=true},undo?7000:3000)}
+function toast(m,undo){undoFn=undo||null;$('toast').innerHTML=`<span class="gx">${esc(m)}</span>${undo?'<button class="s" data-a="undo">वापस लो</button>':'<span></span>'}`;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>{$('toast').hidden=true},undo?3500:1800)}
 const undoable=(m,fn)=>toast(m,store.tx(fn));
 store.onfail=e=>toast(e?.code==='offline'?'Internet नहीं है। App बंद मत करना, internet आते ही चला जाएगा':cloud?'सेव नहीं हुआ। Internet देखो और फिर करो':'सेव नहीं हुआ। फ़ोन में जगह देखो, या app को Chrome में खोलो');
 
