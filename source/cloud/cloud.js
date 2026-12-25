@@ -3,7 +3,7 @@
 import {initializeApp} from 'firebase/app';
 import {initializeAuth,inMemoryPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,connectAuthEmulator} from 'firebase/auth';
 import {initializeFirestore,memoryLocalCache,connectFirestoreEmulator,collection,doc,query,where,onSnapshot,getDoc,getDocFromServer,getDocs,getDocsFromServer,setDoc,deleteDoc,updateDoc,writeBatch,deleteField,FieldPath,waitForPendingWrites,limit} from 'firebase/firestore';
-import {getMessaging,getToken,isSupported} from 'firebase/messaging';
+import {getMessaging,getToken,deleteToken,isSupported} from 'firebase/messaging';
 const COL=['tasks','logs','att','notes'],MAPS={st:1,redo:1,rd:1};
 /* config चार हिस्सों में: pub सब पढ़ें, boss ओनर-मैनेजर, priv अपना-अपना, pins सिर्फ ओनर */
 const PUB=['staff','depts','tpl','perm'],BOSS=['sug','no','ai','bk'],PRIV=['box'];
@@ -88,18 +88,18 @@ async function oauth(){if(acc&&acc.x>Date.now())return acc.t;const now=Math.floo
  const k=await crypto.subtle.importKey('pkcs8',Uint8Array.from(atob(cfgPush.key.replace(/-----[^-]+-----|\s/g,'')),c=>c.charCodeAt(0)),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
  const s=b64(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',k,new TextEncoder().encode(h)));
  const r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion='+h+'.'+s});if(!r.ok)throw{code:'oauth '+r.status};const j=await r.json();acc={t:j.access_token,x:Date.now()+45*6e4};return acc.t}
-async function shoot(token,t,b,g){const r=await fetch(`https://fcm.googleapis.com/v1/projects/${app.options.projectId}/messages:send`,{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+await oauth(),'Content-Type':'application/json'},body:JSON.stringify({message:{token,data:{t,b:b.slice(0,300),g},webpush:{headers:{Urgency:'high',TTL:'86400'}}}})});return r.ok?'ok':r.status}
+async function shoot(token,t,b,g){const r=await fetch(`https://fcm.googleapis.com/v1/projects/${app.options.projectId}/messages:send`,{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+await oauth(),'Content-Type':'application/json'},body:JSON.stringify({message:{token,data:{t,b:b.slice(0,300),g},android:{priority:'HIGH',ttl:'86400s',notification:{title:t,body:b.slice(0,300),channel_id:'kaam',tag:g,icon:'ic_note',color:'#007AFF'}}}})});return r.ok?'ok':r.status}
 const setState=s=>{if(state!==s){state=s;ping()}};
-/* इस phone का पता लेकर अपने नाम से रखना */
-async function register(){const w=me;if(!w)return;const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;const tok=window.__TOK||await getToken(getMessaging(app),{serviceWorkerRegistration:reg});if(!tok||me!==w)throw{code:'token'};myTok=tok;
- await setDoc(doc(fs,'push',(await sha(tok)).slice(0,40)),{token:tok,sid:w.sid,role:w.role==='team'?'team':'boss',ms:Date.now()});setState('on')}
-async function pushInit(){const w=me;cfgPush=null;acc=null;state='';try{const d=(await getDoc(doc(fs,'config','push'))).data();if(!d?.key||me!==w)return;cfgPush=d;if(!('Notification'in window)||!('serviceWorker'in navigator)||!(window.__TOK||await isSupported()))return setState('no');
-  if(Notification.permission==='denied')return setState('block');if(Notification.permission!=='granted')return setState('ask');await register()}catch(e){console.warn('push',e?.code||e)}}
+/* पता नई app खुद देती है (link में &n=)। Chrome वाला पुराना रास्ता बंद: वहाँ से आए notification को Chrome spam बताता है। */
+let nat='',nok=true;
+function readNat(){const h=location.hash,n=/[#&]n=([\w:.%-]{60,})/.exec(h)?.[1];try{if(n){localStorage.setItem('prachi-n',decodeURIComponent(n));localStorage.setItem('prachi-np',/[#&]p=0/.test(h)?'0':'1')}nat=localStorage.getItem('prachi-n')||'';nok=localStorage.getItem('prachi-np')!=='0'}catch{nat=n?decodeURIComponent(n):''}}
+async function register(){const w=me;if(!w||!nat)return;myTok=nat;await setDoc(doc(fs,'push',(await sha(nat)).slice(0,40)),{token:nat,sid:w.sid,role:w.role==='team'?'team':'boss',ms:Date.now()});if(me===w)setState(nok?'on':'block')}
+/* Chrome वाला पुराना पता हटाना, ताकि दो बार न आए */
+async function dropWeb(){try{const g=await navigator.serviceWorker?.getRegistration('/');if(!g)return;const u=await g.pushManager?.getSubscription();if(u){let t='';try{if(Notification.permission==='granted'&&await isSupported()){const m=getMessaging(app);t=await getToken(m,{serviceWorkerRegistration:g});await deleteToken(m)}}catch{}if(t)await deleteDoc(doc(fs,'push',(await sha(t)).slice(0,40))).catch(()=>{});await u.unsubscribe().catch(()=>{})}await g.unregister()}catch(e){console.warn('push',e?.code||e)}}
+async function pushInit(){const w=me;cfgPush=null;acc=null;state='';readNat();try{const d=(await getDoc(doc(fs,'config','push'))).data();if(!d?.key||me!==w)return;cfgPush=d;if(!nat)setState('no');else await register();dropWeb()}catch(e){console.warn('push',e?.code||e)}}
 
 export const cloud={
  push:{get state(){return state},get ready(){return !!cfgPush},
-  /* बटन दबाने पर: इजाज़त माँगना */
-  async ask(){const p=await Notification.requestPermission();if(p!=='granted'){setState(p==='denied'?'block':'ask');return false}try{await register();return true}catch(e){console.warn('push',e?.code||e);return false}},
   /* to = मेंबर की id, 'boss' (ओनर+मैनेजर) या 'me' (जाँच) */
   async send(to,t,b){if(!cfgPush||!me)return 0;const q=to==='me'?null:to==='boss'?where('role','==','boss'):where('sid','==',to);
    const D=q?(await getDocs(query(collection(fs,'push'),q))).docs:[],T=q?D.map(d=>[d.data().token,d.ref]):[[myTok]];let n=0;

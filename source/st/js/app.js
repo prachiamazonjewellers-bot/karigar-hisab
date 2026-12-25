@@ -152,7 +152,6 @@ const A={
   if(S.tab==='add'&&(S.F.cart.length||S.F.sids.length))Object.assign(S.F,{mode:'',dp:[]});else S.F={...fresh(),per:p?S.per:'d',sids:o?[S.open]:[]};S.tab='add'},
  fall(){S.F.sids=S.F.sids.length===staff().length?[]:staff().map(s=>s.id)},fmode(d){S.F.mode=d.k;S.F.dp=[]},fdep(d){S.F.mode='dp';S.F.dp=[d.id]},
  fback(){const F=S.F;if(F.dp.length>1)F.dp=F.dp.slice(0,-1);else{F.dp=[];F.mode=''}},
- async nask(){if(await cloud.push.ask())toast('नोटिफिकेशन चालू हो गया');else toast(cloud.push.state==='block'?'Phone ने रोक रखा है, नीचे तरीका देखो':'चालू नहीं हुआ, फिर से दबाओ');draw()},
  async ntest(){try{const n=await cloud.push.send('me','प्राची टास्क','नोटिफिकेशन सही चल रहा है');toast(n?'भेज दिया, ऊपर देखो':'नहीं गया, थोड़ी देर बाद फिर दबाओ')}catch(e){console.warn(e);toast('नहीं गया, internet देखो')}},
  msg(d){S.ms=d.id?[d.id]:[];S.sheet={k:'msg',id:d.id||''}},mpick(d){S.ms=flip(S.ms,d.id)},mall(){S.ms=S.ms.length===staff().length?[]:staff().map(s=>s.id)},
  opt(d){const id=d.id;S.sheet=null;if(d.k==='msg')return A.msg({id});if(d.k==='pin')return A.person({id});view.off=0;if(d.k==='see')return A.openp({id});if(d.k==='hs'){S.tab='hs';S.hs=id;S.hm=0;month();return}S.F=fresh();S.F.sids=[id];S.tab='add'},

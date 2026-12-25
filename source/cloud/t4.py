@@ -13,8 +13,8 @@ with sync_playwright() as p:
         g.route('**/fonts.googleapis.com/**',lambda r:r.abort())
         def tok(r):J.append(r.request.post_data);r.fulfill(json={'access_token':'AT'},headers={'access-control-allow-origin':'*'})
         def fcm(r):
-            d=json.loads(r.request.post_data)['message'];SENT.append((n,d['token'],d['data']['t'],d['data']['b']));r.fulfill(status=404 if d['token']=='tok-dead' else 200,json={},headers={'access-control-allow-origin':'*'})
-        c.route('https://oauth2.googleapis.com/token',tok);c.route('https://fcm.googleapis.com/**',fcm);g.goto(U);g.wait_for_timeout(1800);return g
+            d=json.loads(r.request.post_data)['message'];SENT.append((n,d['token'].rstrip('x'),d['android']['notification']['title'],d['data']['t'],d['data']['b']));r.fulfill(status=404 if 'dead' in d['token'] else 200,json={},headers={'access-control-allow-origin':'*'})
+        c.route('https://oauth2.googleapis.com/token',tok);c.route('https://fcm.googleapis.com/**',fcm);g.goto(U+'&n=tok-'+n+'x'*60+('' if perm else '&p=0'));g.wait_for_timeout(1800);return g
     def a(g,s,w=300):g.locator(s).first.click();g.wait_for_timeout(w)
     def pin(g,q):g.keyboard.type(q);g.wait_for_selector('#bn',timeout=15000);g.wait_for_timeout(2200)
     R=lambda g,s='main':g.inner_text(s).replace('\n','|')
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     for n,q in [('सोनू','3030'),('पूजा','4040')]:
         o.keyboard.press('Escape');a(o,'#bn [data-k=mn]');a(o,'main [data-k=s]');a(o,'main .p');o.fill('#pname',n);o.fill('#ppin',q);a(o,'#dlg .p',1800)
     seed();o.reload();o.wait_for_timeout(1800);pin(o,'1010')
-    s=phone('sonu');pin(s,'3030');q=phone('pooja',False);pin(q,'4040');print('पूजा, पहले पूछे:',R(q)[:90]);q.screenshot(path='p0.png');a(q,'[data-a=nask]',900);print('Allow के बाद:',R(q,'#toast'),'नोटिफिकेशन चालू' in R(q))
+    s=phone('sonu');pin(s,'3030');q=phone('pooja',False);pin(q,'4040');a(q,'header .bell');print('पूजा, phone ने रोका:',R(q)[:170]);q.screenshot(path='p0.png');z=q.context.request;print('पुराना रास्ता बंद:',s.evaluate('navigator.serviceWorker.getRegistrations().then(r=>r.length)'))
     def give(i,t):a(o,'#bn [data-k=h]');a(o,'#bn [data-a=compose]');o.locator('main .nb[data-a=fs]').nth(i).click();o.wait_for_timeout(200);o.fill('#cmd',t);a(o,'#send button.f');a(o,'#send button.f',400)
     give(0,'पायल पर रेट डालना है');o.wait_for_timeout(5500);print('नया काम →',SENT);SENT.clear()
     give(0,'गलती से');a(o,'#toast [data-a=undo]');o.wait_for_timeout(5500);print('वापस लिया →',SENT)
@@ -36,8 +36,6 @@ with sync_playwright() as p:
     # जल्दी से app छुपाई तो तुरंत जाए
     give(0,'छुपाते ही');o.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))");o.wait_for_timeout(900);print('app छुपाई →',SENT)
     h,m,sg=[x for x in J[0].split('assertion=')[1].split('.')];pad=lambda x:base64.urlsafe_b64decode(x+'='*(-len(x)%4));open('/tmp/d','w').write(h+'.'+m);open('/tmp/s','wb').write(pad(sg));print('हस्ताक्षर:',subprocess.run(['openssl','dgst','-sha256','-verify','/tmp/p.pem','-signature','/tmp/s','/tmp/d'],capture_output=True,text=True).stdout.strip(),json.loads(pad(m)))
-    # service worker असल में notification दिखाता है
-    print('SW:',s.evaluate("navigator.serviceWorker.ready.then(r=>r.active.scriptURL.split('/').pop())"));cdp=s.context.new_cdp_session(s);ids=[];cdp.on('ServiceWorker.workerRegistrationUpdated',lambda e:ids.extend(e['registrations']));cdp.send('ServiceWorker.enable');s.wait_for_timeout(500);cdp.send('ServiceWorker.deliverPushMessage',{'origin':'http://127.0.0.1:8129','registrationId':ids[0]['registrationId'],'data':json.dumps({'data':{'t':'ओनर का संदेश','b':'सब 5 बजे आओ'}})});s.wait_for_timeout(900);print('दिखा (test browser में अनुमति न हो तो खाली):',s.evaluate("navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(n=>n.map(x=>[x.title,x.body]))"))
     print('ERR',er)
 from PIL import Image
 o=Image.new('RGB',(1190,800),'gray')
