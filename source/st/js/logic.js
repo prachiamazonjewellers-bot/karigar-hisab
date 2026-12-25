@@ -8,7 +8,7 @@ const kept=new Map();let kr='';
 export const once=(k,f)=>{const r=store.rev+'|'+store.demo+'|'+day(0);if(r!==kr){kept.clear();kr=r}if(!kept.has(k))kept.set(k,f());return kept.get(k)};
 export const nice=d=>d===day(0)?'आज':d===day(1)?'कल':d===day(-1)?'बीता कल':d.split('-').reverse().join('/');
 export const clock=ms=>{const d=new Date(ms),h=d.getHours();return (h%12||12)+':'+two(d.getMinutes())+(h<12?' am':' pm')};
-export const ST={n:['अभी नहीं हुआ',0],h:['थोड़ा हुआ',50],b:['थोड़ा हुआ',75],f:['हो गया',100]};
+export const ST={n:['शुरू नहीं करा',0],h:['थोड़ा करा है',50],b:['थोड़ा करा है',75],f:['कर दिया है',100]};
 /* काम तीन तरह के: d = आज का, w = हफ्ते का (सोमवार से), m = महीने का। टिक उसी दिन/हफ्ते/महीने के लिए गिना जाता है। */
 export const PER={d:['आज','आज के काम','रोज़ अपने आप'],w:['हफ्ता','हफ्ते के काम','हर हफ्ते अपने आप'],m:['महीना','महीने के काम','हर महीने अपने आप']};
 export const per=t=>t.per||'d';

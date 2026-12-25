@@ -85,7 +85,7 @@ let asking=0;
 /* टीम का अपना काम: माइक से बोला या कैमरे से खींचा */
 const openOwn=()=>{if(S.sheet?.k!=='own'){S.ow={title:'',a:null,z:null};S.sheet={k:'own'}}};
 function saveOwn(k){const o=S.ow,t=o.title.replace(/\s+/g,' ').trim();if(!t&&!o.a&&!o.z){toast('काम बोलो, लिखो या फोटो खींचो');return}const id=uid(),me=S.me;S.sheet=null;S.ow=null;S.tab='h';S.per='d';view.off=0;
- undoable(k==='f'?'शाबाश! काम पूरा':'जुड़ गया, पूरा हो तो टिक करना',()=>{L.newOwn(id,me,{title:t||'अपना काम',...(o.a?{a:o.a}:{}),...(o.z?{z:o.z}:{})});if(k==='f')finish(id,me,'f');else if(on('nd'))note('boss',`${L.dn(man(me))} अपने मन से कर रहे हैं: ${t||'अपना काम'}`,'h')})}
+ undoable(k==='f'?'शाबाश! काम कर दिया':'जुड़ गया, पूरा हो तो टिक करना',()=>{L.newOwn(id,me,{title:t||'अपना काम',...(o.a?{a:o.a}:{}),...(o.z?{z:o.z}:{})});if(k==='f')finish(id,me,'f');else if(on('nd'))note('boss',`${L.dn(man(me))} अपने मन से कर रहे हैं: ${t||'अपना काम'}`,'h')})}
 /* ---------- + : फोटो खींचकर काम देना ---------- */
 let cam=null;const camOff=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null};
 async function camOn(){camOff();const o=S.sn;try{const m=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}}});if(S.sn!==o||o.step!=='cam'||S.sheet?.k!=='snap'){m.getTracks().forEach(t=>t.stop());return}cam=m;draw()}catch(e){console.warn('cam',e?.name);if(S.sn===o&&o.step==='cam'){o.step='file';draw()}}}
@@ -169,7 +169,7 @@ const A={
  flip(){A.mode({k:document.documentElement.classList.contains('dark')?'light':'dark'})},mode(d){try{d.k?localStorage.setItem('prachi-mode',d.k):localStorage.removeItem('prachi-mode')}catch{}__mode()},
  punch(){const s=S.me,l=L.punches(s).at(-1),i=l?.k==='i',ms=Date.now(),id=uid();if(l?.k==='o')return toast('आज की हाज़िरी लग चुकी है');store.put('att',id,{sid:s,date:day(0),k:i?'o':'i',ms,t:L.clock(ms)});toast((i?'OUT लग गया ':'IN लग गया ')+L.clock(ms),()=>store.del('att',id))},
  /* एक टच: पूरा या वापस। फोटो ज़रूरी हो तो फोटो वाला पेज खुलता है। */
- tk(d){const T=L.T(d.t),l=store.DB.logs[L.lid(d.t,d.s)]||{},k=L.st({...T,id:d.t},d.s);if(k==='f'){if(doer(d.s)&&l.c==='y')return toast('ये काम पास हो चुका है');undoable('वापस बाकी काम में आ गया',()=>finish(d.t,d.s,'n'));return}if(doer(d.s)&&T.ph&&!l.z){S.sheet={k:'ask',t:d.t,s:d.s};return}A.set({...d,k:'f'})},
+ st3(d){const T=L.T(d.t),l=store.DB.logs[L.lid(d.t,d.s)]||{},k=L.st({...T,id:d.t},d.s);if(d.k===k||(d.k==='h'&&k==='b'))return;if(k==='f'){if(doer(d.s)&&l.c==='y')return toast('ये काम पास हो चुका है');undoable('वापस बाकी काम में आ गया',()=>finish(d.t,d.s,d.k));return}if(d.k==='f'&&doer(d.s)&&T.ph&&!l.z){S.sheet={k:'ask',t:d.t,s:d.s};return}A.set({...d})},
  /* सुझाव: एक टच में दे दो */
  dno(){S.dn=!S.dn},sgo(){S.sug=!S.sug},
  /* + : कैमरा → फोटो → माइक अपने आप → फोटो के नीचे काम */
@@ -193,7 +193,7 @@ const A={
  /* जिसे काम करना है उससे एक बार पूछते हैं, ताकि गलती से दब गया तो काम पूरा न लग जाए */
  io(){if(L.punches(S.me,day(0)).at(-1)?.k==='i')S.sure={out:1};else{view.off=0;A.punch()}},outyes(){S.sure=null;view.off=0;A.punch()},
  sureno(){S.sure=null},sureyes(){const x=S.sure;S.sure=null;if(x)A.set({...x,k:'f',ok:1})},
- set(d){if(d.k==='f'&&doer(d.s)&&L.T(d.t).ph&&!store.DB.logs[L.lid(d.t,d.s)]?.z)return toast('पहले नीचे "काम के बाद" की फोटो डालो');if(d.k==='f'&&doer(d.s)&&!d.ok){if(L.st({...L.T(d.t),id:d.t},d.s)!=='f'){$('toast').hidden=true;S.sure={t:d.t,s:d.s}}return}if(d.k==='f'||!S.sheet)S.sheet=null;undoable(d.k==='f'?'शाबाश! काम पूरा':L.ST[d.k][0]+' लिख दिया',()=>finish(d.t,d.s,d.k));navigator.vibrate?.(30)},
+ set(d){if(d.k==='f'&&doer(d.s)&&L.T(d.t).ph&&!store.DB.logs[L.lid(d.t,d.s)]?.z)return toast('पहले नीचे "काम के बाद" की फोटो डालो');if(d.k==='f'&&doer(d.s)&&!d.ok){if(L.st({...L.T(d.t),id:d.t},d.s)!=='f'){$('toast').hidden=true;S.sure={t:d.t,s:d.s}}return}if(d.k==='f'||!S.sheet)S.sheet=null;undoable(d.k==='f'?'शाबाश! काम कर दिया':L.ST[d.k][0]+'',()=>finish(d.t,d.s,d.k));navigator.vibrate?.(30)},
  say(d){const u=new SpeechSynthesisUtterance(L.T(d.t).title);u.lang='hi-IN';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)},
  compose(){if(S.sheet?.k==='snap'){camOff();S.sn=null;S.sheet=null}if(!crew().length){if(S.me==='owner')S.sheet={k:'person',id:''};else toast('पहले ओनर पैनल से टीम जोड़ो');return}A.close();const p=S.tab==='p',o=p&&man(S.open);
   /* चुने हुए काम न खोएँ: इसी page पर दोबारा दबाया तो ऊपर लौटो */
