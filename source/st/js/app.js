@@ -15,9 +15,10 @@ function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName||a.datas
  for(const x of b.attributes)if(a.getAttribute(x.name)!==x.value)a.setAttribute(x.name,x.value);
  kidsOf(a,b);if(a.hasAttribute('data-ctl')&&a.value!==(b.getAttribute('value')||''))a.value=b.getAttribute('value')||''}
 function kidsOf(a,b){const A=[...a.childNodes],B=[...b.childNodes];B.forEach((n,i)=>A[i]?morph(A[i],n):a.append(n));A.slice(B.length).forEach(n=>n.remove())}
-function paint(el,html){const t=document.createElement('template');t.innerHTML=html;kidsOf(el,t.content)}
+/* जो नहीं बदला उसे छूते भी नहीं; सिर्फ लिखने वाले खाने सही रखते हैं */
+function paint(el,html){if(el._h===html){for(const i of el.querySelectorAll('[data-ctl]')){const v=i.getAttribute('value')||'';if(i.value!==v)i.value=v}return}el._h=html;if(el.id==='send')$('root')._h='';const t=document.createElement('template');t.innerHTML=html;kidsOf(el,t.content)}
 /* नोटिफिकेशन: to = 'boss' (ओनर और मैनेजर) या टीम की id */
-const note=(to,m,g,t)=>{store.put('notes',uid(),{to,m,go:g,ms:Date.now(),rd:{},by:S.me});if(cloud&&!store.demo&&cloud.push.ready){Q.push([to,t||'प्राची टास्क',m]);clearTimeout(qt);qt=setTimeout(fire,4500)}};
+const note=(to,m,g,t)=>{store.put('notes',uid(),{to,m,go:g,ms:Date.now(),rd:{},by:S.me});if(cloud&&!store.demo&&cloud.push.ready){Q.push([to,t||'प्राची टास्क',m]);clearTimeout(qt);qt=setTimeout(fire,3700)}};
 /* phone वाला notification 4-5 second रुककर जाता है, ताकि "वापस लो" दबाया तो न जाए */
 let Q=[],qt;const fire=()=>{const X=Q;Q=[];clearTimeout(qt);for(const x of X)cloud.push.send(...x).catch(e=>console.warn('push',e?.code||e))};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&Q.length)fire()});
@@ -88,7 +89,7 @@ let cam=null;const camOff=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null};
 async function camOn(){camOff();const o=S.sn;try{const m=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}}});if(S.sn!==o||o.step!=='cam'||S.sheet?.k!=='snap'){m.getTracks().forEach(t=>t.stop());return}cam=m;draw()}catch(e){console.warn('cam',e?.name);if(S.sn===o&&o.step==='cam'){o.step='file';draw()}}}
 const eye=()=>{const v=$('vw');if(v&&cam&&v.srcObject!==cam){v.srcObject=cam;v.play().catch(()=>{})}};
 document.addEventListener('visibilitychange',()=>{if(S.sheet?.k!=='snap'||S.sn?.step!=='cam')return;document.hidden?camOff():camOn()});
-function snapPic(url){if(!S.sn)return;camOff();Object.assign(S.sn,{step:'pic',url,id:uid(),t:Date.now()});talkNow()}
+function snapPic(url){if(!S.sn)return;camOff();const id=uid();Object.assign(S.sn,{step:'pic',url,id,t:Date.now(),view:keep(id,url)});talkNow()}
 /* फोटो खिंचते ही माइक खुद चालू; चुप होते ही खुद बंद */
 function talkNow(){S.T=S.live='';S.held=S.hold=false;S.auto=true;draw();if(AI.dic&&!S.typed&&!S.sn.items.some(x=>x.title))listen()}
 function snapTalk(t){const o=S.sn;if(o.step!=='pic')return draw();const base={sids:[],pri:'h',rep:false,per:'d',date:day(0),due:''},last=o.items.at(-1),Q=L.cut(t).flatMap(x=>L.parse(x,base)).map(x=>({...x,dept:x.dept||L.guess(x.title)}));
@@ -162,7 +163,7 @@ const A={
  async update(){if(S.F.cart.length)return toast('पहले चुने हुए काम दे दो, फिर अपडेट करो');const r=await fetchNew();if(r==='same')toast('App पहले से सबसे नई है');if(r==='net')toast('अपडेट नहीं आया। Internet देखकर फिर दबाओ');if(r==='done'){if(cloud?.role)await Promise.race([cloud.idle(),new Promise(k=>setTimeout(k,5000))]).catch(()=>{});location.reload();return}draw()},demo(){undoFn=null;L.startDemo();S.first=S.pin=''},skip(){if(cloud&&!store.demo)return void online(()=>cloud.create(store.cfg.ownerPin));S.base='owner';enter('owner')},connect(){connect()},
  perm(d){if(S.me!=='owner')return;const c=store.cfg;S.shown=[...(S.shown||[]),d.k];c.perm={...c.perm,[d.k]:c.perm?.[d.k]===false};store.save()},
  out(){S.ow=null;camOff();S.sn=null;try{sessionStorage.removeItem(HERE)}catch{}if(Q.length)fire();if(cloud?.left&&!navigator.onLine)return toast('Internet आने दो, कुछ काम अभी भेजना बाकी है');undoFn=null;$('toast').hidden=true;if(store.demo&&!S.me){store.reload();if(cloud)store.cfg.ownerPin=S.link==='new'?null:'x'}if(cloud&&!store.demo)cloud.out();Object.assign(S,{me:null,base:'',setup:'',sheet:null,per:'d',tab:'h',F:fresh(),open:''});view.off=0},
- openp(d){if(S.tab!=='p')S.per='d';S.tab='p';S.open=d.id;view.off=0},per(d){A.close();S.per=d.k;if(role()==='team')S.tab='h';else if(S.tab!=='p'){S.tab='p';S.open=''}view.off=0},tab(d){A.close();S.pick=-1;S.tab=d.k;if(d.k==='sg')load();S.md=[];S.hs='';S.hm=0;if(d.k==='hs')month();view.off=0;if(d.k==='nt'){const U=unread();S.neu=U.map(n=>n.id);for(const n of U)store.put('notes',n.id,{rd:{...n.rd,[S.me]:1}})}},off(d){view.off+=+d.n},
+ openp(d){if(S.tab!=='p')S.per='d';S.tab='p';S.open=d.id;view.off=0},per(d){A.close();S.per=d.k;if(role()==='team')S.tab='h';else if(S.tab!=='p'){S.tab='p';S.open=''}view.off=0},tab(d){A.close();S.pick=-1;S.tab=d.k;if(d.k==='sg')load();S.hs='';S.hm=0;if(d.k==='hs')month();view.off=0;if(d.k==='nt'){if(cloud?.push.ready&&role()!=='team'&&!store.demo)cloud.push.who().then(w=>{S.pn=w;draw()}).catch(()=>{});const U=unread();S.neu=U.map(n=>n.id);for(const n of U)store.put('notes',n.id,{rd:{...n.rd,[S.me]:1}})}},off(d){view.off+=+d.n},
  flip(){A.mode({k:document.documentElement.classList.contains('dark')?'light':'dark'})},mode(d){try{d.k?localStorage.setItem('prachi-mode',d.k):localStorage.removeItem('prachi-mode')}catch{}__mode()},
  punch(){const s=S.me,l=L.punches(s).at(-1),i=l?.k==='i',ms=Date.now(),id=uid();if(l?.k==='o')return toast('आज की हाज़िरी लग चुकी है');store.put('att',id,{sid:s,date:day(0),k:i?'o':'i',ms,t:L.clock(ms)});toast((i?'OUT लग गया ':'IN लग गया ')+L.clock(ms),()=>store.del('att',id))},
  /* एक टच: पूरा या वापस। फोटो ज़रूरी हो तो फोटो वाला पेज खुलता है। */
@@ -171,7 +172,7 @@ const A={
  sgo(){S.sug=!S.sug},
  /* + : कैमरा → फोटो → माइक अपने आप → फोटो के नीचे काम */
  snap(){if(!crew().length)return A.compose();if(S.sheet?.k==='snap'){camOff();S.sheet=null;S.sn=null;return}A.close();const o=S.tab==='p'&&man(S.open)?[S.open]:[];S.sn={step:'cam',items:[{title:'',dept:'',sids:o}]};S.sheet={k:'snap'};camOn()},
- snap2(){S.sn.step='cam';camOn()},shot(){const v=$('vw');if(!v?.videoWidth)return toast('एक पल रुको, कैमरा खुल रहा है');const k=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);snapPic(c.toDataURL('image/jpeg',.65))},
+ snap2(){S.sn.step='cam';camOn()},shot(){const v=$('vw');if(!v?.videoWidth)return toast('एक पल रुको, कैमरा खुल रहा है');const k=Math.min(1,800/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);snapPic(c.toDataURL('image/jpeg',.6))},
  nosnap(){camOff();S.sn.step='pic';S.sn.url='';talkNow()},
  sndel(d){S.sn.items.splice(+d.i,1)},snadd(){S.sn.items.push({title:'',dept:'',sids:[...(S.sn.items.at(-1)?.sids||[])]})},
  snn(d){const x=S.sn.items[d.i],fresh1=S.sn.items.every(y=>!y.sids.length);x.z=1;if(d.id)x.sids=flip(x.sids,d.id);else{const T=staff().map(s=>s.id);x.sids=T.every(i=>x.sids.includes(i))?x.sids.filter(i=>!T.includes(i)):[...new Set([...x.sids,...T])]}
@@ -208,23 +209,22 @@ const A={
  dp(d){S.F.dp=[...S.F.dp.slice(0,+d.l),...(d.id?[d.id]:[])]},pick(d){const c=S.F.cart,i=c.findIndex(x=>x.title===d.v);S.F.cart=i<0?[...c,{title:d.v,dept:d.d}]:c.filter((_,n)=>n!==i)},uncart(d){S.F.cart.splice(+d.i,1)},
  fd(d){S.F.date=day(+d.n)},fpri(d){S.F.pri=d.k},fper(d){S.F.per=d.k},frep(){S.F.rep=!S.F.rep},
  copy(d){copy(L.report(!!d.r))},
- ewho(d){const a=flip(task().sids,d.id);if(!a.length)return toast('कम से कम एक नाम रखो');store.put('tasks',S.sheet.t,{sids:a});if(!a.includes(S.sheet.s))S.sheet.s=a[0]},
+ ewho(d){const a=flip(task().sids,d.id);if(!a.length)return toast('कम से कम एक नाम रखो');const now=!task().sids.includes(d.id)&&task();store.put('tasks',S.sheet.t,{sids:a});if(now)told([{title:now.title,sids:[d.id]}]);if(!a.includes(S.sheet.s))S.sheet.s=a[0]},
  eper(d){L.shift(S.sheet.t,d.k)},epri(d){store.put('tasks',S.sheet.t,{pri:d.k})},erep(){store.put('tasks',S.sheet.t,{rep:!task().rep})},
  deltask(){if(!can('del'))return;const id=S.sheet.t,t=task();S.sheet=null;undoable('काम हटा दिया',()=>t.own?L.putT(id,{gone:day(0)}):t.rep&&t.date<day(0)?store.put('tasks',id,{end:day(-1)}):Object.values(t.st||{}).includes('f')||Object.values(store.DB.logs).some(l=>l.tid===id&&l.s==='f')?store.put('tasks',id,{gone:day(0)}):store.del('tasks',id))},
  /* PIN, नाम और मेंबर: सिर्फ ओनर पैनल से */
  person(d){if(S.me!=='owner')return;S.sheet={k:'person',id:d.id}},delst(d){if(S.me!=='owner')return;S.sheet=null;undoable('मेंबर हटा दिया',()=>{store.cfg.staff=staff().filter(s=>s.id!==d.id);S.F.sids=[];store.save()})},
- mdin(d){S.md=[...S.md,d.id];S.nk='tpl'},mdup(){S.md=S.md.slice(0,-1)},
  /* विभाग और काम: एक लाइन पर नाम, जगह, हटाना */
  tro(d){S.tr[d.id]=!S.tr[d.id]},tadd(d){if(S.me!=='owner')return;S.sheet={k:'tadd',kd:d.k,i:d.id,id:d.k+d.id}},
- nk(d){S.nk=d.k},tp(d){S.sheet={k:'tp',kd:d.k,i:d.id,id:d.k+d.id}},
+ tp(d){S.sheet={k:'tp',kd:d.k,i:d.id,id:d.k+d.id}},
  tpmv(d){const {kd,i}=S.sheet,c=store.cfg,sw=(a,p,q)=>{[a[p],a[q]]=[a[q],a[p]]};if(kd==='var'){const [D,k]=i.split('|'),v=dep(D).v,q=+k+ +d.n;if(!v[q])return toast(d.n<0?'सबसे ऊपर है':'सबसे नीचे है');sw(v,+k,q);S.sheet.i=D+'|'+q;S.sheet.id='var'+S.sheet.i}
   else{const a=kd==='tpl'?c.tpl:c.depts,x=a.find(y=>y.id===i),P=a.filter(y=>kd==='tpl'?y.dept===x.dept:(y.p||'')===(x.p||'')),y=P[P.indexOf(x)+ +d.n];if(!y)return toast(d.n<0?'सबसे ऊपर है':'सबसे नीचे है');sw(a,a.indexOf(x),a.indexOf(y))}store.save();toast(d.n<0?'ऊपर किया':'नीचे किया')},
  tpdel(){const {kd,i}=S.sheet;S.sheet=null;if(kd==='dep')return A.deldp({id:i});undoable('हटा दिया',()=>{if(kd==='var'){const [D,k]=i.split('|');dep(D).v.splice(+k,1)}else store.cfg.tpl=store.cfg.tpl.filter(x=>x.id!==i);store.save()})},
- deldp(d){S.F.dp=[];S.md=S.md.filter(x=>x!==d.id);undoable('विभाग हटा दिया',()=>{const c=store.cfg,k=new Set([d.id]);let n;do{n=k.size;c.depts.forEach(x=>k.has(x.p)&&k.add(x.id))}while(k.size>n);c.depts=c.depts.filter(x=>!k.has(x.id));c.tpl=c.tpl.filter(x=>!k.has(x.dept));store.save()})},
+ deldp(d){S.F.dp=[];undoable('विभाग हटा दिया',()=>{const c=store.cfg,k=new Set([d.id]);let n;do{n=k.size;c.depts.forEach(x=>k.has(x.p)&&k.add(x.id))}while(k.size>n);c.depts=c.depts.filter(x=>!k.has(x.id));c.tpl=c.tpl.filter(x=>!k.has(x.dept));store.save()})},
  master(){const c=store.cfg,m=master(),have=new Set(kids('').map(d=>L.nm(d.name))),k=new Set(m.depts.filter(d=>!d.p&&!have.has(L.nm(d.name))).map(d=>d.id));if(!k.size)return toast('सब मुख्य विभाग पहले से हैं');m.depts.forEach(d=>k.has(d.p)&&k.add(d.id));c.depts.push(...m.depts.filter(d=>k.has(d.id)));c.tpl.push(...m.tpl.filter(t=>k.has(t.dept)));store.save();toast('विभाग वापस आ गए')}
 };
 S.tpv=x=>x.kd==='var'?(([d,n])=>dep(d)?.v?.[+n])(x.i.split('|')):x.kd==='tpl'?store.cfg.tpl.find(y=>y.id===x.i)?.title:dep(x.i)?.name;
-const TOP=new Set(['fdep','tab','openp','per','out','mdin','mdup','demo','skip','hs','dp','fback','fmode','compose','opt','newrep','giveto','sngo']);
+const TOP=new Set(['fdep','tab','openp','per','out','demo','skip','hs','dp','fback','fmode','compose','opt','newrep','giveto','sngo']);
 let swiped=false;
 document.addEventListener('click',e=>{if(swiped){swiped=false;e.preventDefault();return}if(e.target===$('veil')){A.close();return draw()}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,me=S.me;if(a==='mic')return;A[a](b.dataset);TOP.has(a)||me!==S.me?go():draw();if(a==='ai')$('ait')?.focus();if(a==='eon'){const f=(S.sheet?$('dlg'):$('root')).querySelector(`[data-et="${b.dataset.l}"][data-i="${b.dataset.i}"]`);f?.focus();f?.setSelectionRange(f.value.length,f.value.length)}});
@@ -271,20 +271,20 @@ async function addPic(f,k,tid,sid,id,now){let url;try{url=await shrink(f)}catch{
  try{await savePic(id,url,now)}catch{return toast('फोटो सेव नहीं हुई, फ़ोन में जगह देखो')}
  const T=L.T(tid);if(!T)return;const key=L.lid(tid,sid),add=()=>store.put('logs',key,{tid,sid,date:L.date(),s:L.st({...T,id:tid},sid),[k]:{id,t:now}});
  if(k==='z'&&doer(sid)){add();toast('फोटो सेव हो गई');if(L.st({...T,id:tid},sid)!=='f')S.sure={t:tid,s:sid}}else if(k==='z'){undoable('फोटो लग गई, काम पूरा',()=>{finish(tid,sid,'f');add()});if(S.sheet?.k==='ask')S.sheet=null}else{add();toast('पहले की फोटो लग गई')}draw()}
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f,v=i=>$(i)?.value.trim()||'',c=store.cfg,d=S.md.at(-1)||'';
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f,v=i=>$(i)?.value.trim()||'',c=store.cfg;
  if(f==='gk')return aiOn(v('gk'));
  if(f==='add')send();if(f==='think')return think();if(f==='nredo'&&v(f))A.redogo({v:v(f)});if(f==='bktext'&&v(f)){restore(v(f));$(f)&&($(f).value='')}
  if(f==='msg'){const t=v('mtxt');if(!S.ms.length)return toast('पहले नाम चुनो');if(!t)return toast('संदेश लिखो');for(const s of S.ms)note(s,t,'nt',(S.me==='owner'?'ओनर':'मैनेजर')+' का संदेश');S.sheet=null;toast('संदेश भेज दिया')}
  if(f==='person'){if(S.me!=='owner'){S.sheet=null;return draw()}const id=S.sheet.id,o=id==='owner'||id==='manager',s=man(id),n=v('pname'),p=v('ppin');if(!o&&!n)return toast('नाम लिखो');if(!/^\d{4}$/.test(p))return toast('PIN में 4 अंक डालो');if(taken(p,id))return toast('ये PIN किसी और का है, दूसरा डालो');
   if(o)c[id+'Pin']=p;else if(s){s.name=n;s.pin=p}else c.staff.push({id:uid(),name:n,pin:p});store.save();S.sheet=null;toast(o||s?'बदल गया':n+' जुड़ गया')}
- if(f==='newx'&&v(f)){const k=d?S.nk:'dep',t=v(f);if(k==='tpl')c.tpl.push({id:uid(),dept:d,title:t});else if(k==='var')(dep(d).v??=[]).push(t);else c.depts.push({id:uid(),name:t,p:d});store.save();$(f).value='';toast('जुड़ गया')}
  if(f==='tadd'){const t=v(f).replace(/\s+/g,' ');if(!t)return toast('नाम लिखो');if(S.me!=='owner')return;const {kd,i}=S.sheet;if(kd==='root'){if(kids('').some(x=>L.nm(L.short(x.name))===L.nm(t)))return toast('ये विभाग पहले से है');const id=uid();undoable(t+' जुड़ गया',()=>{c.depts.push({id,name:t,p:''});store.save()});S.tr[id]=true;S.sheet={k:'tadd',kd:'dep',i:id,id:'dep'+id}}
   else{if(kd==='dep'&&[...L.works(i).map(x=>x.title),...kids(i).map(x=>L.short(x.name))].some(x=>L.nm(x)===L.nm(t)))return toast('ये पहले से है');let g='';undoable(t+' जुड़ गया',()=>{g=L.inside(kd,i,uid);if(g)c.tpl.push({id:uid(),dept:g,title:t,f:1});store.save()});if(!g){S.sheet=null;return draw()}S.tr[g]=true;S.sheet={k:'tadd',kd:'dep',i:g,id:'dep'+g}}draw();const e=$('tadd');if(e){e.value='';e.focus()}return}
  if(f==='tpn'&&v(f)){const {kd,i}=S.sheet,t=v(f);if(kd==='var'){const [D,k]=i.split('|');dep(D).v[+k]=t}else if(kd==='tpl')c.tpl.find(x=>x.id===i).title=t;else c.depts.find(x=>x.id===i).name=t;store.save();S.sheet=null;toast('नाम बदल गया')}
  draw()});
 /* कंप्यूटर पर बिना क्लिक किए भी नंबर दबा सकते हो */
 document.addEventListener('keydown',e=>{if(!S.me&&/^\d$/.test(e.key))$('pin')?.focus()});
-addEventListener('data',draw);
+/* internet से एक साथ कई खबरें आएँ तो स्क्रीन एक ही बार बनती है */
+let due=0;addEventListener('data',()=>{if(!due)due=setTimeout(()=>{due=0;draw()},60)});
 let today=day(0);setInterval(()=>{if(day(0)!==today){today=day(0);S.F.date=today;purge();tidy();draw()}},60000);
 
 if(cloud){addEventListener('kicked',()=>{S.sheet=null;S.me=null;toast('PIN बदल गया है। नया PIN डालो');draw()});connect()}

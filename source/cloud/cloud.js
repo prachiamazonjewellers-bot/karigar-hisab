@@ -3,7 +3,6 @@
 import {initializeApp} from 'firebase/app';
 import {initializeAuth,inMemoryPersistence,browserSessionPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,connectAuthEmulator} from 'firebase/auth';
 import {initializeFirestore,memoryLocalCache,connectFirestoreEmulator,collection,doc,query,where,onSnapshot,getDoc,getDocFromServer,getDocs,getDocsFromServer,setDoc,deleteDoc,updateDoc,writeBatch,deleteField,FieldPath,waitForPendingWrites,limit} from 'firebase/firestore';
-import {getMessaging,getToken,deleteToken,isSupported} from 'firebase/messaging';
 const COL=['tasks','logs','att','notes'],MAPS={st:1,redo:1,rd:1};
 /* config चार हिस्सों में: pub सब पढ़ें, boss ओनर-मैनेजर, priv अपना-अपना, pins सिर्फ ओनर */
 const PUB=['staff','depts','tpl','perm'],BOSS=['sug','no','ai','bk'],PRIV=['box','gk'];
@@ -94,16 +93,17 @@ const setState=s=>{if(state!==s){state=s;ping()}};
 let nat='',nok=true;
 function readNat(){const h=location.hash,n=/[#&]n=([\w:.%-]{60,})/.exec(h)?.[1];try{if(n){localStorage.setItem('prachi-n',decodeURIComponent(n));localStorage.setItem('prachi-np',/[#&]p=0/.test(h)?'0':'1')}nat=localStorage.getItem('prachi-n')||'';nok=localStorage.getItem('prachi-np')!=='0'}catch{nat=n?decodeURIComponent(n):''}}
 async function register(){const w=me;if(!w||!nat)return;myTok=nat;await setDoc(doc(fs,'push',(await sha(nat)).slice(0,40)),{token:nat,sid:w.sid,role:w.role==='team'?'team':'boss',ms:Date.now()});if(me===w)setState(nok?'on':'block')}
-/* Chrome वाला पुराना पता हटाना, ताकि दो बार न आए */
-async function dropWeb(){try{const g=await navigator.serviceWorker?.getRegistration('/');if(!g)return;const u=await g.pushManager?.getSubscription();if(u){let t='';try{if(Notification.permission==='granted'&&await isSupported()){const m=getMessaging(app);t=await getToken(m,{serviceWorkerRegistration:g});await deleteToken(m)}}catch{}if(t)await deleteDoc(doc(fs,'push',(await sha(t)).slice(0,40))).catch(()=>{});await u.unsubscribe().catch(()=>{})}await g.unregister()}catch(e){console.warn('push',e?.code||e)}}
-async function pushInit(){const w=me;cfgPush=null;acc=null;state='';readNat();try{const d=(await getDoc(doc(fs,'config','push'))).data();if(!d?.key||me!==w)return;cfgPush=d;if(!nat)setState('no');else await register();dropWeb()}catch(e){console.warn('push',e?.code||e)}}
+/* Chrome वाला पुराना रास्ता बंद करना, ताकि दो बार न आए */
+async function dropWeb(){try{const g=await navigator.serviceWorker?.getRegistration('/');if(!g)return;await (await g.pushManager?.getSubscription())?.unsubscribe();await g.unregister()}catch{}}
+async function pushInit(){const w=me;cfgPush=null;acc=null;state='';readNat();try{const d=(await getDoc(doc(fs,'config','push'))).data();if(!d?.key||me!==w)return;cfgPush=d;if(!nat)setState('no');else await register();dropWeb();if(w.role!=='team')oauth().catch(()=>{})}catch(e){console.warn('push',e?.code||e)}}
 
 export const cloud={
  push:{get state(){return state},get ready(){return !!cfgPush},
   /* to = मेंबर की id, 'boss' (ओनर+मैनेजर) या 'me' (जाँच) */
   async send(to,t,b){if(!cfgPush||!me)return 0;const q=to==='me'?null:to==='boss'?where('role','==','boss'):where('sid','==',to);
-   const D=q?(await getDocs(query(collection(fs,'push'),q))).docs:[],T=q?D.map(d=>[d.data().token,d.ref]):[[myTok]];let n=0;
-   for(const [k,ref] of T){if(!k||(q&&k===myTok))continue;const r=await shoot(k,t,b,q?uidOf():'test');if(r==='ok')n++;else if(r===404&&ref&&me?.role!=='team')deleteDoc(ref).catch(()=>{});else console.warn('push',r)}return n}},
+   const D=q?(await getDocs(query(collection(fs,'push'),q))).docs:[],T=q?D.map(d=>[d.data().token,d.ref]):[[myTok]];const R=await Promise.all(T.filter(([k])=>k&&!(q&&k===myTok)).map(async([k,ref])=>{const r=await shoot(k,t,b,q?uidOf():'test');if(r==='ok')return 1;if(r===404&&ref&&me?.role!=='team')deleteDoc(ref).catch(()=>{});else console.warn('push',r);return 0}));return R.reduce((a,b)=>a+b,0)},
+  /* जिनके phone का पता है */
+  async who(){return new Set((await getDocs(collection(fs,'push'))).docs.map(d=>d.data().sid))}},
  /* 'new' = पहली बार, 'ready' = PIN डालो, 'nokey' = पूरा link चाहिए, 'badkey' = link गलत */
  async start(s){store=s;clean();
   const h=/[#&]k=([\w-]{16,})/.exec(location.hash)?.[1];try{if(h)localStorage.setItem('prachi-key',h);key=h||localStorage.getItem('prachi-key')||''}catch{key=h||''}

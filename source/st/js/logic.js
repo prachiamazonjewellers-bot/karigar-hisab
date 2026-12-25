@@ -40,7 +40,6 @@ export const path=id=>{const a=[];let x=dep(id);while(x){a.unshift(short(x.name)
 const owns=()=>once('owns',()=>{const m={};for(const [key,l] of Object.entries(store.DB.logs))if(l.own)m[l.tid]={id:l.tid,key,title:l.title||'अपना काम',dept:'',sids:[l.sid],pri:'h',per:'d',rep:false,date:l.date,due:'',st:{[l.sid]:l.s},redo:l.redo,gone:l.gone,own:true};return m});
 export const T=id=>store.DB.tasks[id]||owns()[id];
 export const putT=(id,o)=>{const w=owns()[id];if(!w)return store.put('tasks',id,o);const {st,title,redo,gone}=o,p={};if(st)p.s=st[w.sids[0]]||'n';if('title'in o)p.title=title;if('redo'in o)p.redo=redo;if('gone'in o)p.gone=gone;if(Object.keys(p).length)store.put('logs',w.key,p)};
-export const delT=id=>{const w=owns()[id];w?store.del('logs',w.key):store.del('tasks',id)};
 export const newOwn=(id,sid,o)=>store.put('logs',`${id}_${sid}_${day(0)}`,{tid:id,sid,date:day(0),own:1,s:'n',ms:Date.now(),...o});
 const every=()=>once('every',()=>[...Object.entries(store.DB.tasks).map(([id,t])=>({...t,id})),...Object.values(owns())]);
 export const tasks=()=>once('tasks',()=>every().filter(t=>!t.gone));

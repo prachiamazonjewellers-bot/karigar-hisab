@@ -25,7 +25,7 @@ with sync_playwright() as p:
         o.keyboard.press('Escape');a(o,'#bn [data-k=mn]');a(o,'main [data-k=s]');a(o,'main .p');o.fill('#pname',n);o.fill('#ppin',q);a(o,'#dlg .p',1800)
     seed();o.reload();o.wait_for_timeout(1800);pin(o,'1010')
     s=phone('sonu');pin(s,'3030');q=phone('pooja',False);pin(q,'4040');a(q,'header .bell');print('पूजा, phone ने रोका:',R(q)[:170]);q.screenshot(path='p0.png');z=q.context.request;print('पुराना रास्ता बंद:',s.evaluate('navigator.serviceWorker.getRegistrations().then(r=>r.length)'))
-    def give(i,t):a(o,'#bn [data-k=h]');a(o,'#bn [data-a=compose]');o.locator('main .nb[data-a=fs]').nth(i).click();o.wait_for_timeout(200);o.fill('#cmd',t);a(o,'#send button.f');a(o,'#send button.f',400)
+    def give(i,t):a(o,'#bn [data-k=tm]');o.locator('main .nb').nth(i+1).click();o.wait_for_timeout(200);o.fill('#cmd',t);a(o,'#send button.f');a(o,'#send button.f',400)
     give(0,'पायल पर रेट डालना है');o.wait_for_timeout(5500);print('नया काम →',SENT);SENT.clear()
     give(0,'गलती से');a(o,'#toast [data-a=undo]');o.wait_for_timeout(5500);print('वापस लिया →',SENT)
     a(s,'#bn button');a(s,'main .tbx');a(s,'.sheet [data-k=f]');s.wait_for_timeout(5500);print('पूरा किया →',SENT);SENT.clear()
