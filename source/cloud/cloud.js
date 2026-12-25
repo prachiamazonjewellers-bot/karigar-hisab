@@ -1,12 +1,12 @@
 /* Firebase से जोड़ने वाला हिस्सा। app पहले की तरह store.DB से पढ़ता है; ये DB को Firestore के साथ मिलाकर रखता है।
    PIN + link की चाबी (#k=...) से login बनता है, इसलिए बिना link के कोई PIN आज़मा भी नहीं सकता। */
 import {initializeApp} from 'firebase/app';
-import {initializeAuth,inMemoryPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,connectAuthEmulator} from 'firebase/auth';
+import {initializeAuth,inMemoryPersistence,browserSessionPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,connectAuthEmulator} from 'firebase/auth';
 import {initializeFirestore,memoryLocalCache,connectFirestoreEmulator,collection,doc,query,where,onSnapshot,getDoc,getDocFromServer,getDocs,getDocsFromServer,setDoc,deleteDoc,updateDoc,writeBatch,deleteField,FieldPath,waitForPendingWrites,limit} from 'firebase/firestore';
 import {getMessaging,getToken,deleteToken,isSupported} from 'firebase/messaging';
 const COL=['tasks','logs','att','notes'],MAPS={st:1,redo:1,rd:1};
 /* config चार हिस्सों में: pub सब पढ़ें, boss ओनर-मैनेजर, priv अपना-अपना, pins सिर्फ ओनर */
-const PUB=['staff','depts','tpl','perm'],BOSS=['sug','no','ai','bk'],PRIV=['box'];
+const PUB=['staff','depts','tpl','perm'],BOSS=['sug','no','ai','bk'],PRIV=['box','gk'];
 let app,app2,auth,auth2,fs,store,key='',me=null,subs=[],base={},cfgBase={},pins=null,chain=Promise.resolve(),got={},months=new Set(),ready=false,left=0;
 const eq=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;const k=Object.keys(a).filter(x=>a[x]!==undefined),l=Object.keys(b).filter(x=>b[x]!==undefined);return k.length===l.length&&k.every(x=>eq(a[x],b[x]))};
 const strip=o=>JSON.parse(JSON.stringify(o));
@@ -108,13 +108,15 @@ export const cloud={
  async start(s){store=s;clean();
   const h=/[#&]k=([\w-]{16,})/.exec(location.hash)?.[1];try{if(h)localStorage.setItem('prachi-key',h);key=h||localStorage.getItem('prachi-key')||''}catch{key=h||''}
   if(!key)return 'nokey';
-  if(!app){const E=window.__EMU,cfg=E?{apiKey:'demo',projectId:'demo-prachi'}:await (await fetch('/__/firebase/init.json')).json();app=initializeApp(cfg);app2=initializeApp(cfg,'b');auth=initializeAuth(app,{persistence:inMemoryPersistence});auth2=initializeAuth(app2,{persistence:inMemoryPersistence});
+  if(!app){const E=window.__EMU,cfg=E?{apiKey:'demo',projectId:'demo-prachi'}:await (await fetch('/__/firebase/init.json')).json();app=initializeApp(cfg);app2=initializeApp(cfg,'b');auth=initializeAuth(app,{persistence:browserSessionPersistence});auth2=initializeAuth(app2,{persistence:inMemoryPersistence});
    fs=initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:memoryLocalCache()});
    if(E){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectAuthEmulator(auth2,'http://127.0.0.1:9099',{disableWarnings:true});connectFirestoreEmulator(fs,'127.0.0.1',8080)}}
   const d=await timed(getDocFromServer(doc(fs,'meta','shop')),15000);if(!d.exists())return 'new';return d.data().proof===await sha(key+':proof')?'ready':'badkey'},
- async login(pin){let r;try{r=await timed(signInWithEmailAndPassword(auth,...await cred(pin)),15000)}catch(e){throw{code:/invalid|not-found|wrong/.test(e.code)?'pin':/too-many/.test(e.code)?'many':'net'}}
-  const u=await timed(getDocFromServer(doc(fs,'users',r.user.uid)),15000).catch(()=>{throw{code:'net'}});if(!u.exists()){signOut(auth).catch(()=>{});throw{code:'pin'}}
-  clean();me={...u.data(),uid:r.user.uid};try{if(me.role==='owner')await timed(readPins(),15000);await timed(listen(),25000);ready=true}catch(e){await out(true);throw{code:'net'}}
+ async login(pin){let r;try{r=await timed(signInWithEmailAndPassword(auth,...await cred(pin)),15000)}catch(e){throw{code:/invalid|not-found|wrong/.test(e.code)?'pin':/too-many/.test(e.code)?'many':'net'}}return this.enter(r.user)},
+ /* refresh या camera से लौटने पर: इसी tab में 30 मिनट के अंदर हो तो PIN दोबारा नहीं। नई बार app खोलने पर PIN लगता है। */
+ async resume(fresh){await auth.authStateReady();const u=auth.currentUser;if(!u)return null;if(!fresh){await signOut(auth).catch(()=>{});return null}return this.enter(u)},
+ async enter(user){const u=await timed(getDocFromServer(doc(fs,'users',user.uid)),15000).catch(()=>{throw{code:'net'}});if(!u.exists()){signOut(auth).catch(()=>{});throw{code:'pin'}}
+  clean();me={...u.data(),uid:user.uid};try{if(me.role==='owner')await timed(readPins(),15000);await timed(listen(),25000);ready=true}catch(e){await out(true);throw{code:'net'}}
   if(me.role!=='team')setTimeout(sweep,4000);setTimeout(pushInit,600);return me.sid},
  /* पहली बार: ओनर का खाता, फिर सारे विभाग और काम की लिस्ट */
  async create(owner,manager){const [m,p]=await cred(owner);let r;try{r=await createUserWithEmailAndPassword(auth,m,p)}catch(e){if(e.code!=='auth/email-already-in-use')throw e;r=await signInWithEmailAndPassword(auth,m,p)}

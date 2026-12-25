@@ -112,3 +112,7 @@ html:root body #bn.b5 button{width:auto;margin:0}
 html:root body #bn.b5 .plus{padding:0;background:none!important;box-shadow:none!important}html:root body #bn.b5 .plus i{position:relative;top:-4px;display:grid;place-items:center;width:54px;height:54px;margin:auto;border-radius:50%;background:linear-gradient(180deg,#3d9bff,#007aff);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 5px 14px rgba(0,122,255,.35)}#bn.b5 .plus svg{width:30px;height:30px;color:#fff;stroke-width:2.6}.plus.on i{outline:3px solid rgba(0,122,255,.28)}
 html body #bn.b5~button.mic:not(.on){background:#e3efff;color:var(--ac);box-shadow:none}html.dark body #bn.b5~button.mic:not(.on){background:#24344f}
 html body #bn.b5~button.mic{width:54px;height:54px;left:calc(50% + var(--bw)/2 - 6px - (var(--bw) - 12px)/10 - 27px);bottom:calc(21px + env(safe-area-inset-bottom,0px))}html body #bn.b5~button.mic svg{width:27px;height:27px}
+/* ऊपर से खींचने पर page दोबारा न खुले */
+html,body{overscroll-behavior:none}dialog,.dw{overscroll-behavior:contain}
+.lkb{display:grid;place-items:center;box-sizing:border-box;margin-top:14px;min-height:48px;border-radius:24px;text-decoration:none;font-weight:700;background:#e3efff;color:var(--ac)}html.dark .lkb{background:#24344f}
+.sug .ln .p.fit{padding:0 16px;min-height:38px;height:38px;font-size:14px}

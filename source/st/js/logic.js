@@ -1,6 +1,6 @@
 /* हिसाब-किताब: कौन सा काम किस दिन दिखे, कितना हुआ, और लिखी हुई लाइन को समझना */
 import {store,uid,blank} from './store.js';
-import {full} from './words.js';
+import {full,line} from './words.js';
 const two=n=>n<10?'0'+n:''+n,fmt=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
 export const day=n=>{const d=new Date();if(n)d.setDate(d.getDate()+n);return fmt(d)};
 /* एक बार निकाला हुआ हिसाब तब तक याद रहता है जब तक data या तारीख न बदले: हर दबाव पर दोबारा नहीं गिनते */
@@ -85,6 +85,15 @@ function suggest1(){const H={},T=day(0);
   const g=D.slice(1).map((x,i)=>gap(D[i],x)).sort((a,b)=>a-b),m=Math.max(1,g[g.length>>1]),n=gap(D.at(-1),T);if(n<m||n>m*3+7)continue;
   const o=out[nm(t.title)+per(t)]??={title:t.title,dept:t.dept,per:per(t),pri:t.pri,rep:false,sids:[],n:0,why:m===1?'लगभग रोज़ देते हो':`हर ${m} दिन में देते हो`};o.sids.push(s);o.n=Math.max(o.n,D.length)}
  return Object.values(out).sort((a,b)=>b.n-a.n).slice(0,8)}
+
+/* दुकान की अपनी काम वाली लिस्ट से: जो बहुत दिन से किसी को नहीं दिया। रोज़ अलग-अलग विभाग से, उसी को जो ये विभाग करता है या जिसके पास काम कम है। */
+export const idle=()=>once('idle',()=>{const T=day(0),last={},by={};for(const t of tasks()){const k=nm(t.title);if(!(last[k]>t.date))last[k]=t.date;for(const s of t.sids)if(s!=='manager'&&man(s)){const o=by[t.dept||'']??={};o[s]=(o[s]||0)+1}}
+ if(!staff().length)return[];const live=new Set(tasks().filter(t=>t.rep||t.date>=T||(t.st&&t.sids.some(s=>(t.st[s]||'n')!=='f'))).map(t=>nm(t.title)));
+ let h=0;for(const c of T)h=(h*31+c.charCodeAt(0))>>>0;const rnd=s=>{let x=h;for(const c of s)x=(x*33^c.charCodeAt(0))>>>0;return x};
+ const P=(store.cfg.tpl||[]).map(x=>{const d=dep(x.dept);if(!d)return null;const title=line(d.name,x.title),k=nm(title);if(live.has(k))return null;const g=last[k]?gap(last[k],T):0;if(last[k]&&g<6)return null;return{title,dept:x.dept,g,r:rnd(k)}}).filter(Boolean).sort((a,b)=>(b.g>0)-(a.g>0)||a.r-b.r);
+ const used=new Set(),load=Object.fromEntries(staff().map(s=>[s.id,list(s.id,'d').length])),out=[];
+ for(const x of P){let top=x.dept;while(dep(top)?.p)top=dep(top).p;if(used.has(top))continue;const o=Object.entries(by[x.dept]||{}).sort((a,b)=>b[1]-a[1])[0]?.[0],s=o||Object.entries(load).sort((a,b)=>a[1]-b[1])[0][0];if(hidden(skey(x.title,s)))continue;used.add(top);load[s]=(load[s]||0)+1;out.push({title:x.title,dept:x.dept,per:'d',pri:'h',rep:false,date:T,sids:[s],n:0,why:x.g?`${x.g} दिन से नहीं हुआ`:'काफी दिन से नहीं दिया'});if(out.length>=4)break}
+ return out});
 
 export function parse(txt,F){let last=[];return txt.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean).map(line=>{
  const out=[];let sids=[],pri=F.pri,rep=F.rep,pr=F.per,d=F.date,who=false,low=false;
