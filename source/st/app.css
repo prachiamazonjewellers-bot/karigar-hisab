@@ -208,3 +208,6 @@ html body .wk{background:var(--gls);border:1px solid rgba(255,255,255,.8)}html.d
 html body .dw .dwl .ln:only-child{grid-column:1/-1;flex-direction:row;justify-content:flex-start;min-height:70px}html body .dw .dwl .ln:only-child .gx{width:auto}
 .nls{margin-top:14px}.ck .nls{margin:10px 0}html body .nls .ln b{font-weight:500;white-space:normal}
 html body .bgb{display:block;width:100%;height:auto;min-height:0;margin:14px 0 0;padding:0;border:0;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.45);box-shadow:none}html body .bgb .bigp{margin:0;background:none;border-radius:0}
+/* दबाकर रखने पर phone की copy वाली पट्टी न आए; लिखने के डिब्बों में सब चलता है */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}
+html body #tpn{margin-top:6px;font-size:17px;font-weight:500}

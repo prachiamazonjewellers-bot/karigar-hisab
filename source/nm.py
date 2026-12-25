@@ -1,8 +1,9 @@
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']);er=[];g=b.new_page(viewport={'width':424,'height':900});g.set_default_timeout(4000);g.on('pageerror',lambda e:er.append(str(e)));g.route('**/fonts.googleapis.com/**',lambda r:r.abort())
-    g.add_init_script('window.SAY=["पायल पर रेट डालना है और झुमकी को पैक करना है","राहुल को","दुकान की सफाई करनी है"];'+open('mock.js').read());
-    g2=b.new_context(viewport={'width':360,'height':740}).new_page();g2.route('**/fonts.googleapis.com/**',lambda r:r.abort());g2.add_init_script("navigator.mediaDevices.getUserMedia=()=>Promise.reject({name:'NotAllowedError'})");g2.goto('http://127.0.0.1:8140/prachi-staff-task.html');g2.wait_for_timeout(400);g2.click('[data-a=demo]');g2.keyboard.type('1111');g2.wait_for_timeout(300);g2.click('#bn .plus');g2.wait_for_timeout(400);print('कैमरा मना',g2.inner_text('#dc').replace('\n','|'));g2.set_input_files('[data-snap]','/tmp/b.jpg');g2.wait_for_timeout(700);print(g2.locator('.shotp img').count())
-    g.goto('file:///home/claude/prachi-staff-task.html');g.wait_for_timeout(400);g.click('[data-a=demo]');g.keyboard.type('3333');g.wait_for_timeout(300)
-    e=g.locator('main .wk').first.bounding_box();g.mouse.move(e['x']+200,e['y']+25);g.mouse.down();g.wait_for_timeout(650);g.mouse.up();g.wait_for_timeout(300)
-    m=g.locator('.mic').bounding_box();g.mouse.move(m['x']+20,m['y']+20);g.mouse.down();g.wait_for_timeout(1300);g.mouse.up();g.wait_for_timeout(1200);print('बोला →',g.input_value('#ntx'));print(er)
+    b=p.chromium.launch()
+    for pin in('3333','1111'):
+        er=[];g=b.new_page(viewport={'width':424,'height':900});g.set_default_timeout(4000);g.on('pageerror',lambda e:er.append(str(e)));g.route('**/fonts.googleapis.com/**',lambda r:r.abort());g.add_init_script('window.SAY=["डिब्बे खत्म हो गए हैं","कल तक चाहिए"];'+open('mock.js').read());g.goto('file:///home/claude/prachi-staff-task.html');g.wait_for_timeout(400);g.click('[data-a=demo]');g.keyboard.type(pin);g.wait_for_timeout(300)
+        e=g.locator('main .wk').first.bounding_box();g.mouse.move(e['x']+200,e['y']+25);g.mouse.down();g.wait_for_timeout(650);g.mouse.up();g.wait_for_timeout(300)
+        for _ in(1,2):
+            m=g.locator('.mic').bounding_box();g.mouse.move(m['x']+20,m['y']+20);g.mouse.down();g.wait_for_timeout(1300);g.mouse.up();g.wait_for_timeout(1000)
+        print(pin,'बोला →',g.input_value('#ntx') if g.locator('#ntx').count() else g.inner_text('#dc')[:80],er)
