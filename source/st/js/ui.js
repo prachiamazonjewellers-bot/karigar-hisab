@@ -39,7 +39,7 @@ const pill=k=>`<span class="pil ${{n:'yn',h:'yh',b:'yh',f:'yf'}[k]}">${ic3(k)}${
 /* तीन निशान: खाली गोला, आधा भरा गोला, सही का निशान */
 const ic3=k=>svg('<circle cx="12" cy="12" r="9"/>'+(k==='f'?'<path d="M7.500 12.500l3 3 6-6.500"/>':k==='n'?'':'<path d="M12 3a9 9 0 0 1 0 18z" style="fill:currentColor!important"/>'));
 /* हर काम के नीचे तीनों बटन, जो चुना वो हल्का नीला */
-const tri=(k,x,n)=>`<div class="tri" role="group" aria-label="${esc(n)}: कहाँ तक हुआ">${S3.map(([q,w])=>`<button class="${q===(k==='b'?'h':k)?'on':''}" aria-pressed="${q===(k==='b'?'h':k)}" data-a="st3" ${x} data-k="${q}">${ic3(q)}${w}</button>`).join('')}</div>`;
+const tri=(k,x,n)=>`<div class="tb3" role="group" aria-label="${esc(n)}: कहाँ तक हुआ">${S3.map(([q,w])=>`<button class="${q===(k==='b'?'h':k)?'on':''}" aria-pressed="${q===(k==='b'?'h':k)}" data-a="st3" ${x} data-k="${q}">${ic3(q)}${w}</button>`).join('')}</div>`;
 /* काम की फोटो: ओनर की खींची, नहीं तो काम के बाद या पहले वाली। फोटो न हो तो विभाग के रंग का डिब्बा, जिसे काम करना है वो दबाकर फोटो ले सकता है। */
 const TINT=['#a9791c','#7d879c','#b05274','#4f74ad','#9a552f','#45836f'],tint=t=>{let n=0;for(const c of t.dept||t.title)n=(n*31+c.charCodeAt(0))>>>0;return TINT[n%6]};
 const thumb=(t,s,still)=>{const l=log(t,s),i=tpic(t,s)||l.z?.id||l.a?.id,u=(i&&pic(i))||(i?'':l.p),x=`data-t="${esc(t.id)}" data-s="${esc(s)}"`;const im=u?`<img decoding="async" alt="" src="${esc(u)}">`:CAM,c=u?'':` style="background:${tint(t)}"`;return still?`<span class="phx" data-a="foto" ${x}${c}>${im}</span>`:`<button class="phx" data-a="foto" ${x}${c} aria-label="${esc(t.title)}: फोटो">${im}</button>`};
