@@ -203,3 +203,6 @@ html body :is(.shd,.pil):is(.yn,.yh,.yf,.shd){background:#fff;border:1px solid r
 .shd svg,.pil svg{color:#8a8a92}.pnh .shd svg,.yh svg{color:#ff9f0a}.pnf .shd svg,.yf svg{color:#2ba84a}.shd em{color:var(--mu);font-weight:600}
 html body .phx{background:linear-gradient(145deg,#fff,rgba(238,243,255,.8));border:1px solid rgba(255,255,255,.95);color:#8a94a8;box-shadow:0 3px 10px rgba(40,60,140,.1)}html.dark body .phx{background:rgba(255,255,255,.1);border:0;color:#b9c2d6;box-shadow:none}
 html body .wk{background:var(--gls);border:1px solid rgba(255,255,255,.8)}html.dark body .wk{border-color:rgba(255,255,255,.1)}
+/* टीम का छोटा हिसाब और मेन्यू का अकेला डिब्बा */
+.hy2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}html body .hy2 button{height:46px;min-height:46px;padding:0;border:1px solid rgba(255,255,255,.8);border-radius:23px;background:var(--gls);color:var(--tx);font:inherit;font-size:15px;font-weight:600;box-shadow:none}html.dark body .hy2 button{border-color:rgba(255,255,255,.13)}html body .hy2 button.on{background:#fff;color:#0062d1;box-shadow:0 3px 12px rgba(40,60,140,.14)}html.dark body .hy2 button.on{background:rgba(10,132,255,.28);color:#cfe4ff}
+html body .dw .dwl .ln:only-child{grid-column:1/-1;flex-direction:row;justify-content:flex-start;min-height:70px}html body .dw .dwl .ln:only-child .gx{width:auto}

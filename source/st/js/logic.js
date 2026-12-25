@@ -37,7 +37,7 @@ export function inside(kd,i,uid){const c=store.cfg;if(kd==='dep')return i;const 
 export const path=id=>{const a=[];let x=dep(id);while(x){a.unshift(short(x.name));x=dep(x.p)}return a.join(' › ')};
 /* gone = हटाया हुआ काम जिस पर कुछ हुआ था: लिस्ट में नहीं दिखता, पर हिसाब में गिना जाता है */
 /* own = मेंबर ने अपने मन से किया काम। उसी के log में title के साथ रहता है। */
-const owns=()=>once('owns',()=>{const m={};for(const [key,l] of Object.entries(store.DB.logs))if(l.own)m[l.tid]={id:l.tid,key,title:l.title||'अपना काम',dept:'',sids:[l.sid],pri:'h',per:'d',rep:false,date:l.date,due:'',st:{[l.sid]:l.s},redo:l.redo,gone:l.gone,own:true};return m});
+const owns=()=>once('owns',()=>{const m={};for(const [key,l] of Object.entries(store.DB.logs))if(l.own)m[l.tid]={id:l.tid,key,title:l.title||'अपना काम',dept:'',sids:[l.sid],pri:'h',per:'d',rep:false,date:l.date,due:'',st:{[l.sid]:l.s},redo:l.redo,gone:l.gone,own:true,fd:l.s==='f'&&l.ft?fmt(new Date(l.ft)):''};return m});
 export const T=id=>store.DB.tasks[id]||owns()[id];
 export const putT=(id,o)=>{const w=owns()[id];if(!w)return store.put('tasks',id,o);const {st,title,redo,gone}=o,p={};if(st)p.s=st[w.sids[0]]||'n';if('title'in o)p.title=title;if('redo'in o)p.redo=redo;if('gone'in o)p.gone=gone;if(Object.keys(p).length)store.put('logs',w.key,p)};
 export const newOwn=(id,sid,o)=>store.put('logs',`${id}_${sid}_${day(0)}`,{tid:id,sid,date:day(0),own:1,s:'n',ms:Date.now(),...o});
@@ -45,7 +45,9 @@ const every=()=>once('every',()=>[...Object.entries(store.DB.tasks).map(([id,t])
 export const tasks=()=>once('tasks',()=>every().filter(t=>!t.gone));
 export const lid=(t,s)=>T(t)?.key||`${t}_${s}_${pkey(per(T(t)||{}),date())}`,log=(t,s)=>store.DB.logs[lid(t.id,s)]||{};
 export const st=(t,s)=>log(t,s).s||(!t.rep&&t.st?.[s])||'n';
-const vis=(t,s,d)=>t.sids.includes(s)&&(t.rep?pkey(per(t),d)>=pkey(per(t),t.date)&&(!t.end||d<=t.end):pkey(per(t),t.date)===pkey(per(t),d)||!!store.DB.logs[`${t.id}_${s}_${pkey(per(t),d)}`]?.s||(d===day(0)&&t.date<d&&(t.st?.[s]||'n')!=='f'));
+const vis=(t,s,d)=>t.sids.includes(s)&&(t.rep?pkey(per(t),d)>=pkey(per(t),t.date)&&(!t.end||d<=t.end):pkey(per(t),t.date)===pkey(per(t),d)||!!store.DB.logs[`${t.id}_${s}_${pkey(per(t),d)}`]?.s||t.fd===d||(d===day(0)&&t.date<d&&(t.st?.[s]||'n')!=='f'));
+/* किसी दिन पूरे किए हुए काम, जिस दिन पूरे हुए उसी दिन में */
+export const doneOn=(s,d)=>once('do'+s+d,()=>{const o=[];for(const [,l] of Object.entries(store.DB.logs)){if(l.sid!==s||l.s!=='f'||(l.ft?fmt(new Date(l.ft)):l.date)!==d)continue;const t=T(l.tid);if(t)o.push([l.ft||0,t.id?t:{...t,id:l.tid}])}return o.sort((a,b)=>b[0]-a[0]).map(x=>x[1])});
 const byS=s=>once('by'+s,()=>tasks().filter(t=>t.sids.includes(s)));
 export const list=(s,p)=>once('l'+s+(p||'')+view.off,()=>byS(s).filter(t=>(!p||per(t)===p)&&vis(t,s,date())).sort((a,b)=>(b.pri==='h')-(a.pri==='h')||(a.due||'9').localeCompare(b.due||'9')));
 export const sts=(s,p)=>list(s,p).map(t=>st(t,s)),done=a=>a.filter(k=>k==='f').length;
