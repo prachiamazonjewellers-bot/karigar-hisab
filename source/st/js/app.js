@@ -3,7 +3,7 @@ import {store,write,uid,master} from './store.js';
 import * as L from './logic.js';
 import {cloud} from './cloud.js';
 import {upd,look,run as fetchNew} from './update.js';
-import {S,real,fresh,draft,screen,sheet,sendBox,esc,role,can,box,on,unread,ideas} from './ui.js';
+import {S,crew,doer,waits,fresh,draft,screen,sheet,sendBox,esc,role,can,box,on,unread,ideas} from './ui.js';
 import {savePic,purge,shrink} from './photos.js';
 import {AI,start,understand,newIdeas} from './ai.js';
 const $=i=>document.getElementById(i),ME='prachi-staff-me',{day,staff,man,dep,kids,view}=L;
@@ -17,14 +17,15 @@ function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName||a.datas
 function kidsOf(a,b){const A=[...a.childNodes],B=[...b.childNodes];B.forEach((n,i)=>A[i]?morph(A[i],n):a.append(n));A.slice(B.length).forEach(n=>n.remove())}
 function paint(el,html){const t=document.createElement('template');t.innerHTML=html;kidsOf(el,t.content)}
 /* नोटिफिकेशन: to = 'boss' (ओनर और मैनेजर) या टीम की id */
-const note=(to,m,g,t)=>{store.put('notes',uid(),{to,m,go:g,ms:Date.now(),rd:{},by:real()});if(cloud&&!store.demo&&cloud.push.ready){Q.push([to,t||'प्राची टास्क',m]);clearTimeout(qt);qt=setTimeout(fire,4500)}};
+const note=(to,m,g,t)=>{store.put('notes',uid(),{to,m,go:g,ms:Date.now(),rd:{},by:S.me});if(cloud&&!store.demo&&cloud.push.ready){Q.push([to,t||'प्राची टास्क',m]);clearTimeout(qt);qt=setTimeout(fire,4500)}};
 /* phone वाला notification 4-5 second रुककर जाता है, ताकि "वापस लो" दबाया तो न जाए */
 let Q=[],qt;const fire=()=>{const X=Q;Q=[];clearTimeout(qt);for(const x of X)cloud.push.send(...x).catch(e=>console.warn('push',e?.code||e))};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&Q.length)fire()});
 const told=D=>{if(!on('ng'))return;const by={};for(const x of D)for(const s of x.sids)(by[s]??=[]).push(x);for(const s in by)note(s,by[s].length>1?`${by[s].length} नए काम मिले`:'नया काम: '+by[s][0].title,'h')};
 /* टिक लगाना: टीम पूरा करे तो जाँच में जाता है और ओनर को खबर */
-const finish=(t,s,k)=>{const team=role()==='team',T=L.T(t);L.setSt(t,s,k);store.put('logs',L.lid(t,s),{c:k==='f'&&team&&on('check')?'w':'',ft:k==='f'?Date.now():0});
- if(k==='f'){if(T.redo?.[s]){const r={...T.redo};delete r[s];L.putT(t,{redo:r})}if(team&&on('nd'))note('boss',`${L.dn(man(s))} ने पूरा किया: ${T.title}`,on('check')?'ck':'h')}};
+const boss=s=>s==='manager'?'owner':'boss';
+const finish=(t,s,k)=>{const team=doer(s),T=L.T(t);L.setSt(t,s,k);store.put('logs',L.lid(t,s),{c:k==='f'&&team&&on('check')?'w':'',ft:k==='f'?Date.now():0});
+ if(k==='f'){if(T.redo?.[s]){const r={...T.redo};delete r[s];L.putT(t,{redo:r})}if(team&&on('nd'))note(boss(s),`${L.dn(man(s))} ने पूरा किया: ${T.title}`,on('check')?'ck':'h')}};
 const inside=id=>cloud&&!store.demo?!!cloud.role&&(cloud.role!=='team'||!!man(id)):id==='owner'?!!store.cfg.ownerPin:id==='manager'?!!store.cfg.managerPin||S.base==='owner':!!man(id);
 function draw(){if(S.me&&!inside(S.me))S.me=null;paint($('root'),screen());const d=$('dlg');paint($('dc'),sheet());
  /* showModal नहीं: ताकि शीट खुली हो तब भी नीचे के बटन दबें */
@@ -59,7 +60,7 @@ async function copy(t,ok='कॉपी हो गया, WhatsApp में प�
 const load=()=>{S.G=ideas().map(x=>({...x,on:false}));S.pick=-1};
 /* माइक की शीट खुली हो तो उसकी लिस्ट, नहीं तो सुझाव वाले पेज की */
 const boxing=()=>S.sheet?.k==='ai'||S.tab==='bx',cur=()=>boxing()?box():S.G;
-const toBox=P=>{const N=P.map(x=>({id:uid(),by:real(),title:x.title,dept:x.dept||'',sids:x.sids,pri:x.pri,per:x.per,rep:!!x.rep,date:x.date||day(0),on:x.sids.length>0,...(x.ph?{ph:true}:{}),...(x.e?{e:1}:{})}));store.cfg.box=[...(store.cfg.box||[]),...N];store.save();return N.map(x=>x.id)};
+const toBox=P=>{const N=P.map(x=>({id:uid(),by:S.me,title:x.title,dept:x.dept||'',sids:x.sids,pri:x.pri,per:x.per,rep:!!x.rep,date:x.date||day(0),on:x.sids.length>0,...(x.ph?{ph:true}:{}),...(x.e?{e:1}:{})}));store.cfg.box=[...(store.cfg.box||[]),...N];store.save();return N.map(x=>x.id)};
 const unbox=ids=>{store.cfg.box=(store.cfg.box||[]).filter(x=>!ids.includes(x.id));store.save()};
 const failed=e=>{if(e?.code==='not_granted'){store.cfg.ai=false;store.save();return'AI की इजाज़त नहीं मिली'}return e?.code==='rate_limited'?'AI अभी व्यस्त है, थोड़ी देर बाद':'AI से जवाब नहीं आया'};
 /* समझे हुए काम इसी मेंबर की लिस्ट में; जिसमें किसी और का नाम बोला वो जमा काम में */
@@ -120,7 +121,7 @@ const listen=()=>AI.dic.start().catch(e=>{const m=MIC[e?.code];S.mic=false;
 const month=()=>{if(!cloud||store.demo)return;const x=new Date();x.setDate(1);x.setMonth(x.getMonth()+S.hm);cloud.older(`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`).catch(()=>toast('पुराना हिसाब नहीं आया, internet देखो'))};
 const A={
  /* दबाते ही माइक चालू (start() इसी click में बुलाना ज़रूरी है) */
- ai(d){if(!staff().length)return;Object.assign(S,{T:'',live:'',said:'',who:!!d.w,pick:-1,sheet:{k:'ai'}})},think(){think()},more(){more()},
+ ai(d){if(!crew().length)return;Object.assign(S,{T:'',live:'',said:'',who:!!d.w,pick:-1,sheet:{k:'ai'}})},think(){think()},more(){more()},
  mic(){},
  ptick(d){const x=cur()[d.i];if(!x.sids.length)return A.pwho(d);x.on=!x.on;x.z=1;if(boxing())store.save()},pwho(d){S.pick=S.pick===+d.i?-1:+d.i},pset(d){const x=cur()[d.i];x.sids=flip(x.sids,d.id);x.on=x.sids.length>0;x.z=1;if(boxing())store.save()},bxdel(d){const x=box()[d.i];S.pick=-1;if(x)undoable('हटा दिया',()=>unbox([x.id]))},
  pno(d){const x=S.G[d.i],no={...store.cfg.no};for(const s of x.sids)no[L.skey(x.title,s)]=day(8);store.cfg.no=no;store.save();S.G.splice(d.i,1);S.pick=-1;toast('एक हफ्ते नहीं दिखाऊँगा')},
@@ -134,30 +135,29 @@ const A={
  async update(){if(S.F.cart.length)return toast('पहले चुने हुए काम दे दो, फिर अपडेट करो');const r=await fetchNew();if(r==='same')toast('App पहले से सबसे नई है');if(r==='net')toast('अपडेट नहीं आया। Internet देखकर फिर दबाओ');if(r==='done'){if(cloud?.role)await Promise.race([cloud.idle(),new Promise(k=>setTimeout(k,5000))]).catch(()=>{});location.reload();return}draw()},demo(){undoFn=null;L.startDemo();S.first=S.pin=''},skip(){if(cloud&&!store.demo)return void online(()=>cloud.create(store.cfg.ownerPin));S.base='owner';enter('owner')},connect(){connect()},
  perm(d){if(S.me!=='owner')return;const c=store.cfg;S.shown=[...(S.shown||[]),d.k];c.perm={...c.perm,[d.k]:c.perm?.[d.k]===false};store.save()},
  out(){S.ow=null;if(Q.length)fire();if(cloud?.left&&!navigator.onLine)return toast('Internet आने दो, कुछ काम अभी भेजना बाकी है');undoFn=null;$('toast').hidden=true;if(store.demo&&!S.me){store.reload();if(cloud)store.cfg.ownerPin=S.link==='new'?null:'x'}if(cloud&&!store.demo)cloud.out();Object.assign(S,{me:null,base:'',setup:'',sheet:null,per:'d',tab:'h',F:fresh(),open:''});view.off=0},
- /* सिर्फ ओनर: मैनेजर का पैनल खोलना और वापस आना */
- panel(d){if(S.base!=='owner'||(cloud&&!store.demo&&cloud.role!=='owner'))return;Object.assign(S,{me:d.k==='manager'?'manager':'owner',tab:'h',per:'d',open:'',sheet:null});view.off=0},openp(d){if(S.tab!=='p')S.per='d';S.tab='p';S.open=d.id;view.off=0},per(d){A.close();S.per=d.k;if(role()==='team')S.tab='h';else if(S.tab!=='p'){S.tab='p';S.open=''}view.off=0},tab(d){A.close();S.pick=-1;S.tab=d.k;if(d.k==='sg')load();S.md=[];S.hs='';S.hm=0;if(d.k==='hs')month();view.off=0;if(d.k==='nt'){const U=unread();S.neu=U.map(n=>n.id);for(const n of U)store.put('notes',n.id,{rd:{...n.rd,[real()]:1}})}},off(d){view.off+=+d.n},
+ openp(d){if(S.tab!=='p')S.per='d';S.tab='p';S.open=d.id;view.off=0},per(d){A.close();S.per=d.k;if(role()==='team')S.tab='h';else if(S.tab!=='p'){S.tab='p';S.open=''}view.off=0},tab(d){A.close();S.pick=-1;S.tab=d.k;if(d.k==='sg')load();S.md=[];S.hs='';S.hm=0;if(d.k==='hs')month();view.off=0;if(d.k==='nt'){const U=unread();S.neu=U.map(n=>n.id);for(const n of U)store.put('notes',n.id,{rd:{...n.rd,[S.me]:1}})}},off(d){view.off+=+d.n},
  flip(){A.mode({k:document.documentElement.classList.contains('dark')?'light':'dark'})},mode(d){try{d.k?localStorage.setItem('prachi-mode',d.k):localStorage.removeItem('prachi-mode')}catch{}__mode()},
- punch(){const s=S.me==='manager'?'owner':S.me,l=L.punches(s).at(-1),i=l?.k==='i',ms=Date.now(),id=uid();if(l?.k==='o')return toast('आज की हाज़िरी लग चुकी है');store.put('att',id,{sid:s,date:day(0),k:i?'o':'i',ms,t:L.clock(ms)});toast((i?'OUT लग गया ':'IN लग गया ')+L.clock(ms),()=>store.del('att',id))},
+ punch(){const s=S.me,l=L.punches(s).at(-1),i=l?.k==='i',ms=Date.now(),id=uid();if(l?.k==='o')return toast('आज की हाज़िरी लग चुकी है');store.put('att',id,{sid:s,date:day(0),k:i?'o':'i',ms,t:L.clock(ms)});toast((i?'OUT लग गया ':'IN लग गया ')+L.clock(ms),()=>store.del('att',id))},
  /* एक टच: पूरा या वापस। फोटो ज़रूरी हो तो फोटो वाला पेज खुलता है। */
- tk(d){const T=L.T(d.t),l=store.DB.logs[L.lid(d.t,d.s)]||{},k=L.st({...T,id:d.t},d.s);if(k==='f'){if(role()==='team'&&l.c==='y')return toast('ये काम पास हो चुका है');undoable('टिक हटा दिया',()=>finish(d.t,d.s,'n'));return}if(role()==='team'&&T.ph&&!l.z){S.sheet={k:'ask',t:d.t,s:d.s};return}A.set({...d,k:'f'})},
+ tk(d){const T=L.T(d.t),l=store.DB.logs[L.lid(d.t,d.s)]||{},k=L.st({...T,id:d.t},d.s);if(k==='f'){if(doer(d.s)&&l.c==='y')return toast('ये काम पास हो चुका है');undoable('टिक हटा दिया',()=>finish(d.t,d.s,'n'));return}if(doer(d.s)&&T.ph&&!l.z){S.sheet={k:'ask',t:d.t,s:d.s};return}A.set({...d,k:'f'})},
  newrep(){S.F={...fresh(),rep:true};S.tab='add'},
- ask(d){S.sheet={k:'ask',t:d.t,s:d.s}},info(d){S.sheet={k:role()==='team'?'info':'edit',t:d.t,s:d.s}},
+ ask(d){S.sheet={k:'ask',t:d.t,s:d.s}},info(d){S.sheet={k:doer(d.s)?'info':'edit',t:d.t,s:d.s}},
  lp(d){if(d.n){S.sheet={k:'opt',id:d.n};return}S.sheet={k:'ask',t:d.t,s:d.s}},
- pass(d){const w=L.waiting().find(x=>x.key===d.id);if(w)undoable('पास कर दिया',()=>{store.put('logs',d.id,{c:'y'});note(w.s.id,'पास हो गया: '+w.t.title,'h')})},passall(){const W=L.waiting(),by={};if(!W.length)return;undoable(W.length+' काम पास कर दिए',()=>{for(const w of W){store.put('logs',w.key,{c:'y'});(by[w.s.id]??=[]).push(w)}for(const s in by)note(s,by[s].length>1?by[s].length+' काम पास हो गए':'पास हो गया: '+by[s][0].t.title,'h')})},redo(d){S.sheet={k:'redo',id:d.id}},
- redogo(d){const w=L.waiting().find(x=>x.key===S.sheet.id);S.sheet=null;if(w)undoable('दोबारा करने को भेज दिया',()=>{const {t,s,l,key}=w;store.put('logs',key,{c:'n',s:'n',ft:0,rc:(l.rc||0)+1,z:undefined});L.putT(t.id,{redo:{...t.redo,[s.id]:d.v},...(t.rep?{}:{st:{...t.st,[s.id]:'n'}})});note(s.id,`दोबारा करो: ${t.title} (${d.v})`,'h')})},
+ pass(d){const w=waits().find(x=>x.key===d.id);if(w)undoable('पास कर दिया',()=>{store.put('logs',d.id,{c:'y'});note(w.s.id,'पास हो गया: '+w.t.title,'h')})},passall(){const W=waits(),by={};if(!W.length)return;undoable(W.length+' काम पास कर दिए',()=>{for(const w of W){store.put('logs',w.key,{c:'y'});(by[w.s.id]??=[]).push(w)}for(const s in by)note(s,by[s].length>1?by[s].length+' काम पास हो गए':'पास हो गया: '+by[s][0].t.title,'h')})},redo(d){S.sheet={k:'redo',id:d.id}},
+ redogo(d){const w=waits().find(x=>x.key===S.sheet.id);S.sheet=null;if(w)undoable('दोबारा करने को भेज दिया',()=>{const {t,s,l,key}=w;store.put('logs',key,{c:'n',s:'n',ft:0,rc:(l.rc||0)+1,z:undefined});L.putT(t.id,{redo:{...t.redo,[s.id]:d.v},...(t.rep?{}:{st:{...t.st,[s.id]:'n'}})});note(s.id,`दोबारा करो: ${t.title} (${d.v})`,'h')})},
  hm(d){S.hm=Math.min(0,S.hm+ +d.n);month()},hs(d){S.hs=d.id},fph(){S.F.ph=!S.F.ph},eph(){store.put('tasks',S.sheet.t,{ph:!task().ph})},
  async bksave(){try{if(cloud&&!store.demo)await cloud.older('all');await S.dl.save({filename:`prachi-staff-backup-${day(0)}.json`,data:packed()});store.cfg.bk=day(0);store.save();toast('Backup save हो गया')}catch{toast('Save नहीं हुआ, "कॉपी करो" से ले लो')}draw()},
  async bkcopy(){if(cloud&&!store.demo)await cloud.older('all').catch(()=>{});if(await copy(packed(),'Backup कॉपी हो गया, WhatsApp पर खुद को भेज दो')){store.cfg.bk=day(0);store.save();draw()}},
- set(d){if(d.k==='f'&&role()==='team'&&L.T(d.t).ph&&!store.DB.logs[L.lid(d.t,d.s)]?.z)return toast('पहले नीचे "काम के बाद" की फोटो डालो');S.sheet=null;undoable(d.k==='f'?'शाबाश! काम पूरा':L.ST[d.k][0]+' लिख दिया',()=>finish(d.t,d.s,d.k));navigator.vibrate?.(30)},
- why(d){const {t,s}=S.sheet;store.put('logs',L.lid(t,s),{tid:t,sid:s,date:L.date(),s:L.st({...task(),id:t},s),r:d.v});if(role()==='team'&&on('nr'))note('boss',`${L.dn(man(s))} का काम रुका: ${task().title} (${d.v})`,'n');S.sheet=null;toast('ओनर को दिख जाएगा')},
+ set(d){if(d.k==='f'&&doer(d.s)&&L.T(d.t).ph&&!store.DB.logs[L.lid(d.t,d.s)]?.z)return toast('पहले नीचे "काम के बाद" की फोटो डालो');S.sheet=null;undoable(d.k==='f'?'शाबाश! काम पूरा':L.ST[d.k][0]+' लिख दिया',()=>finish(d.t,d.s,d.k));navigator.vibrate?.(30)},
+ why(d){const {t,s}=S.sheet;store.put('logs',L.lid(t,s),{tid:t,sid:s,date:L.date(),s:L.st({...task(),id:t},s),r:d.v});if(doer(s)&&on('nr'))note(boss(s),`${L.dn(man(s))} का काम रुका: ${task().title} (${d.v})`,'n');S.sheet=null;toast('ओनर को दिख जाएगा')},
  say(d){const u=new SpeechSynthesisUtterance(L.T(d.t).title);u.lang='hi-IN';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)},
- compose(){if(!staff().length){if(S.me==='owner')S.sheet={k:'person',id:''};else toast('पहले ओनर पैनल से टीम जोड़ो');return}A.close();const p=S.tab==='p',o=p&&man(S.open);
+ compose(){if(!crew().length){if(S.me==='owner')S.sheet={k:'person',id:''};else toast('पहले ओनर पैनल से टीम जोड़ो');return}A.close();const p=S.tab==='p',o=p&&man(S.open);
   /* चुने हुए काम न खोएँ: इसी page पर दोबारा दबाया तो ऊपर लौटो */
   if(S.tab==='add'&&(S.F.cart.length||S.F.sids.length))Object.assign(S.F,{mode:'',dp:[]});else S.F={...fresh(),per:p?S.per:'d',sids:o?[S.open]:[]};S.tab='add'},
- fall(){S.F.sids=S.F.sids.length===staff().length?[]:staff().map(s=>s.id)},fmode(d){S.F.mode=d.k;S.F.dp=[]},fdep(d){S.F.mode='dp';S.F.dp=[d.id]},
+ fall(){const T=staff().map(s=>s.id),r=S.F.sids.filter(x=>!T.includes(x));S.F.sids=T.every(x=>S.F.sids.includes(x))?r:[...r,...T]},fmode(d){S.F.mode=d.k;S.F.dp=[]},fdep(d){S.F.mode='dp';S.F.dp=[d.id]},
  fback(){const F=S.F;if(F.dp.length>1)F.dp=F.dp.slice(0,-1);else{F.dp=[];F.mode=''}},
  async ntest(){try{const n=await cloud.push.send('me','प्राची टास्क','नोटिफिकेशन सही चल रहा है');toast(n?'भेज दिया, ऊपर देखो':'नहीं गया, थोड़ी देर बाद फिर दबाओ')}catch(e){console.warn(e);toast('नहीं गया, internet देखो')}},
- msg(d){S.ms=d.id?[d.id]:[];S.sheet={k:'msg',id:d.id||''}},mpick(d){S.ms=flip(S.ms,d.id)},mall(){S.ms=S.ms.length===staff().length?[]:staff().map(s=>s.id)},
+ msg(d){S.ms=d.id?[d.id]:[];S.sheet={k:'msg',id:d.id||''}},mpick(d){S.ms=flip(S.ms,d.id)},mall(){S.ms=S.ms.length===crew().length?[]:crew().map(s=>s.id)},
  opt(d){const id=d.id;S.sheet=null;if(d.k==='msg')return A.msg({id});if(d.k==='pin')return A.person({id});view.off=0;if(d.k==='see')return A.openp({id});if(d.k==='hs'){S.tab='hs';S.hs=id;S.hm=0;month();return}S.F=fresh();S.F.sids=[id];S.tab='add'},
  /* टीम: अपने मन का काम */
  ownsv(d){saveOwn(d.k)},
@@ -213,7 +213,7 @@ for(const n of ['pointerup','pointercancel','scroll'])document.addEventListener(
 document.addEventListener('contextmenu',e=>{const el=e.target.closest('[data-lp]');if(!el)return;e.preventDefault();if(!S.sheet)press(el)});
 document.addEventListener('pointerdown',e=>{swiped=false;sw=e.isPrimary&&!S.sheet&&e.target.closest('[data-swipe]')&&!e.target.closest('.tabs,.hop')?{x:e.clientX,y:e.clientY}:null});
 document.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.7)return;swiped=true;setTimeout(()=>swiped=false,60);
- const A=['',...staff().map(s=>s.id)],n=A[A.indexOf(S.open||'')+(dx<0?1:-1)];if(n!==undefined){S.open=n;go()}});
+ const A=['',...crew().map(s=>s.id)],n=A[A.indexOf(S.open||'')+(dx<0?1:-1)];if(n!==undefined){S.open=n;go()}});
 document.addEventListener('pointercancel',()=>sw=null);
 
 document.addEventListener('input',e=>{if(e.target.id==='pin'){typed(e.target.value);return S.me?go():draw()}if('et'in e.target.dataset){const x=lof(e.target.dataset.et)[e.target.dataset.i];if(x){x.title=e.target.value;x.z=1}return}if(e.target.id==='owt'&&S.ow){S.ow.title=e.target.value;return}if(e.target.id==='ait')S.T=e.target.value;if(e.target.id==='cmd'){S.F.txt=e.target.value;paint($('send'),sendBox())}});
@@ -229,7 +229,7 @@ async function addPic(f,k,tid,sid,id,now){let url;try{url=await shrink(f)}catch{
  if(k==='z'){undoable('फोटो लग गई, काम पूरा',()=>{finish(tid,sid,'f');add()});if(S.sheet?.k==='ask')S.sheet=null}else{add();toast('पहले की फोटो लग गई')}draw()}
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f,v=i=>$(i)?.value.trim()||'',c=store.cfg,d=S.md.at(-1)||'';
  if(f==='add')send();if(f==='think')return think();if(f==='nredo'&&v(f))A.redogo({v:v(f)});if(f==='bktext'&&v(f)){restore(v(f));$(f)&&($(f).value='')}
- if(f==='msg'){const t=v('mtxt');if(!S.ms.length)return toast('पहले नाम चुनो');if(!t)return toast('संदेश लिखो');for(const s of S.ms)note(s,t,'nt',(real()==='owner'?'ओनर':'मैनेजर')+' का संदेश');S.sheet=null;toast('संदेश भेज दिया')}
+ if(f==='msg'){const t=v('mtxt');if(!S.ms.length)return toast('पहले नाम चुनो');if(!t)return toast('संदेश लिखो');for(const s of S.ms)note(s,t,'nt',(S.me==='owner'?'ओनर':'मैनेजर')+' का संदेश');S.sheet=null;toast('संदेश भेज दिया')}
  if(f==='nwhy'&&v(f))A.why({v:v(f)});
  if(f==='person'){if(S.me!=='owner'){S.sheet=null;return draw()}const id=S.sheet.id,o=id==='owner'||id==='manager',s=man(id),n=v('pname'),p=v('ppin');if(!o&&!n)return toast('नाम लिखो');if(!/^\d{4}$/.test(p))return toast('PIN में 4 अंक डालो');if(taken(p,id))return toast('ये PIN किसी और का है, दूसरा डालो');
   if(o)c[id+'Pin']=p;else if(s){s.name=n;s.pin=p}else c.staff.push({id:uid(),name:n,pin:p});store.save();S.sheet=null;toast(o||s?'बदल गया':n+' जुड़ गया')}

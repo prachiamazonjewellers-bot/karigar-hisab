@@ -64,7 +64,7 @@ function takeCfg(k,s){flush();const d=s.data();if(!d)return;const c=store.cfg,wa
  cfgBase[k]=strip(d);if(JSON.stringify(d)!==was){store.rev++;ping()}}
 const stop=()=>{for(const f of subs)f();subs=[];member.clear()};
 const mine=(c,...w)=>{const t=me.role==='team';return query(collection(fs,c),...(!t?[]:c==='tasks'?[where('sids','array-contains',me.sid)]:[where('sid','==',me.sid)]),...w)};
-function listen(){const C=cut(),Q=[['tasks',mine('tasks',where('o','==',true))],['tasks',mine('tasks',where('date','>=',C))],['logs',mine('logs',where('date','>=',C))],['att',mine('att',where('date','>=',C))],['notes',query(collection(fs,'notes'),where('to','==',me.role==='team'?me.sid:'boss'))]];
+function listen(){const C=cut(),Q=[['tasks',mine('tasks',where('o','==',true))],['tasks',mine('tasks',where('date','>=',C))],['logs',mine('logs',where('date','>=',C))],['att',mine('att',where('date','>=',C))],['notes',query(collection(fs,'notes'),where('to','in',me.role==='team'?[me.sid]:['boss',me.sid]))]];
  const first=[];const once=()=>{let ok,no;first.push(new Promise((a,b)=>{ok=a;no=b}));return[ok,no]};const mineNow=me;
  Q.forEach(([c,q],i)=>{const [ok,no]=once();subs.push(onSnapshot(q,s=>{if(me!==mineNow)return;take(c,i,s);ok()},e=>{no(e);if(me===mineNow)lost(e)}))});
  for(const k of ['pub',...(me.role==='team'?[]:['boss','priv_'+me.role])]){const [ok,no]=once();/* phone में रखी पुरानी copy पर नहीं, server से आई ताज़ा लिस्ट पर ही खुलता है */
