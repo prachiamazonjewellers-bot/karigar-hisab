@@ -103,7 +103,7 @@ export const cloud={
   /* to = मेंबर की id, 'boss' (ओनर+मैनेजर) या 'me' (जाँच) */
   async send(to,t,b){if(!cfgPush||!me)return 0;const q=to==='me'?null:to==='boss'?where('role','==','boss'):where('sid','==',to);
    const D=q?(await getDocs(query(collection(fs,'push'),q))).docs:[],T=q?D.map(d=>[d.data().token,d.ref]):[[myTok]];let n=0;
-   for(const [k,ref] of T){if(!k||(q&&k===myTok))continue;const r=await shoot(k,t,b,uidOf());if(r==='ok')n++;else if(r===404&&ref&&me?.role!=='team')deleteDoc(ref).catch(()=>{});else console.warn('push',r)}return n}},
+   for(const [k,ref] of T){if(!k||(q&&k===myTok))continue;const r=await shoot(k,t,b,q?uidOf():'test');if(r==='ok')n++;else if(r===404&&ref&&me?.role!=='team')deleteDoc(ref).catch(()=>{});else console.warn('push',r)}return n}},
  /* 'new' = पहली बार, 'ready' = PIN डालो, 'nokey' = पूरा link चाहिए, 'badkey' = link गलत */
  async start(s){store=s;clean();
   const h=/[#&]k=([\w-]{16,})/.exec(location.hash)?.[1];try{if(h)localStorage.setItem('prachi-key',h);key=h||localStorage.getItem('prachi-key')||''}catch{key=h||''}
