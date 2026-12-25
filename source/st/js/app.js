@@ -68,10 +68,12 @@ function settle(l,x){if(!x.e)return;delete x.e;x.title=x.title.replace(/\s+/g,' 
 function settleAll(l){const A=lof(l);if(!A.some(x=>x.e))return;for(const x of A)settle(l,x);if(l==='box'){store.cfg.box=(store.cfg.box||[]).filter(x=>x.title);store.save()}else S.F.cart=S.F.cart.filter(x=>x.title)}
 let asking=0;
 /* बोला हुआ तुरंत जुड़ता है (होम से: जमा काम में, मेंबर के पेज से: उसी के चुने कामों में)। AI हो तो बाद में लाइन सुधारता है। */
+/* बोला हुआ जहाँ सुधारना है वो पेज, और नया खाना सामने */
+function shown(t){S.sheet=null;S.tab=t;if(t==='add'){S.F.mode='';S.F.dp=[]}view.off=0;draw();const E=document.querySelectorAll('main textarea');E[E.length-1]?.closest('.edl').scrollIntoView({block:'center'})}
 async function think(e){const t=S.T.trim();S.T=S.live='';if(!t)return toast('पहले बोलो या लिखो');if(!S.me||role()==='team')return;
  const F=S.F,base={sids:[],pri:'h',rep:false,per:'d',date:day(0),due:''},Q=L.parse(t,S.who?{...F,sids:[]}:base);if(!Q.length){toast('कुछ समझ नहीं आया, फिर से बोलो');return draw()}S.said=t;S.pick=-1;
- if(S.who){toCart(Q,e);return draw()}
- const ids=toBox(e?Q.map(x=>({...x,e:1})):Q);if(S.sheet?.k!=='ai')toast('जमा काम में जुड़ गया');draw();if(!AI.sample)return;
+ if(S.who){toCart(Q,e);if(e)shown('add');return}
+ const ids=toBox(e?Q.map(x=>({...x,e:1})):Q);if(e)shown('bx');else draw();if(!AI.sample)return;
  asking++;S.busy='t';let P;try{P=await understand(t);store.cfg.ai=true}catch(e){failed(e)}if(!--asking&&S.busy==='t')S.busy='';
  /* इस बीच आपने छेड़ा न हो तभी बदलते हैं */
  const B=store.cfg.box||[],M=B.filter(x=>ids.includes(x.id)&&!x.z);if(P?.length&&M.length===ids.length){const i=B.indexOf(M[0]),by=M[0].by;store.cfg.box=[...B.slice(0,i),...P.map(x=>({id:uid(),by,title:x.title,dept:x.dept,sids:x.sids,pri:x.pri,per:x.per,rep:x.rep,date:x.date,on:x.sids.length>0})),...B.slice(i).filter(x=>!ids.includes(x.id))];S.pick=-1;store.save()}draw()}
@@ -111,8 +113,7 @@ const month=()=>{if(!cloud||store.demo)return;const x=new Date();x.setDate(1);x.
 const A={
  /* दबाते ही माइक चालू (start() इसी click में बुलाना ज़रूरी है) */
  ai(d){if(!staff().length)return;Object.assign(S,{T:'',live:'',said:'',who:!!d.w,pick:-1,sheet:{k:'ai'}})},think(){think()},more(){more()},
- /* कीबोर्ड से दबाने वालों के लिए; उंगली से दबाकर रखना नीचे holdOn/holdOff में */
- mic(){if(S.mic)return void AI.dic.stop().catch(()=>{});Object.assign(S,{T:'',live:'',pick:-1});listen()},
+ mic(){},
  ptick(d){const x=cur()[d.i];if(!x.sids.length)return A.pwho(d);x.on=!x.on;x.z=1;if(boxing())store.save()},pwho(d){S.pick=S.pick===+d.i?-1:+d.i},pset(d){const x=cur()[d.i];x.sids=flip(x.sids,d.id);x.on=x.sids.length>0;x.z=1;if(boxing())store.save()},bxdel(d){const x=box()[d.i];S.pick=-1;if(x)undoable('हटा दिया',()=>unbox([x.id]))},
  pno(d){const x=S.G[d.i],no={...store.cfg.no};for(const s of x.sids)no[L.skey(x.title,s)]=day(8);store.cfg.no=no;store.save();S.G.splice(d.i,1);S.pick=-1;toast('एक हफ्ते नहीं दिखाऊँगा')},
  pgive(){if(boxing())settleAll('box');const D=cur().filter(x=>x.on&&x.sids.length);if(!D.length)return;undoable(D.length>1?D.length+' काम दे दिए':'काम दे दिया',()=>{for(const x of D)store.put('tasks',uid(),{title:x.title,dept:x.dept||'',sids:x.sids,pri:x.pri,per:x.per,rep:!!x.rep,date:!x.date||x.date<day(0)?day(0):x.date,due:'',st:{}});if(boxing())unbox(D.map(x=>x.id));told(D)});if(boxing()){S.pick=-1;S.sheet=null;return}
@@ -163,17 +164,23 @@ const A={
 const TOP=new Set(['tab','openp','per','out','mdin','mdup','demo','skip','hs','dp','fback','next','fmode','compose','gvp','gvall','opt']);
 let swiped=false;
 document.addEventListener('click',e=>{if(swiped){swiped=false;e.preventDefault();return}if(e.target===$('veil')){A.close();return draw()}
- const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,me=S.me;if(a==='mic'&&e.detail)return;A[a](b.dataset);TOP.has(a)||me!==S.me?go():draw();if(a==='ai')$('ait')?.focus();if(a==='eon'){const f=(S.sheet?$('dlg'):$('root')).querySelector(`[data-et="${b.dataset.l}"][data-i="${b.dataset.i}"]`);f?.focus();f?.setSelectionRange(f.value.length,f.value.length)}});
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,me=S.me;if(a==='mic')return;A[a](b.dataset);TOP.has(a)||me!==S.me?go():draw();if(a==='ai')$('ait')?.focus();if(a==='eon'){const f=(S.sheet?$('dlg'):$('root')).querySelector(`[data-et="${b.dataset.l}"][data-i="${b.dataset.i}"]`);f?.focus();f?.setSelectionRange(f.value.length,f.value.length)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){A.close();draw()}
  if(e.key==='Enter'&&'et'in e.target.dataset){e.preventDefault();e.target.blur();A.eok({l:e.target.dataset.et,i:e.target.dataset.i});draw()}});
 
-/* माइक: दबाकर रखो तो सुनता है, छोड़ते ही बंद। होम वाला छोटा माइक भी दबाकर रखने पर सीधे सुनने लगता है। */
-let ht=null;const holdOn=()=>{ht=null;S.held=S.hold=true;S.T=S.live='';S.pick=-1;navigator.vibrate?.(25);listen();draw()};
-const holdOff=()=>{if(ht){clearTimeout(ht);ht=null}if(!S.hold)return;S.hold=false;if(S.mic)AI.dic.stop().catch(()=>{});draw()};
-document.addEventListener('pointerdown',e=>{const m=e.isPrimary&&e.button===0&&e.target.closest('button.mic,button.big-mic');swiped=false;if(!m||!AI.dic||S.typed)return;const big=m.classList.contains('big-mic');clearTimeout(ht);
- ht=setTimeout(()=>{if(!big){A.ai({});swiped=true}holdOn()},big?60:300)});
-for(const n of ['pointerup','pointercancel'])document.addEventListener(n,e=>{if(e.isPrimary)holdOff()},true);addEventListener('blur',holdOff);
-document.addEventListener('contextmenu',e=>{if(e.target.closest('.mic,.big-mic'))e.preventDefault()});
+/* माइक: कीबोर्ड वाले माइक जैसा। दबाकर रखो तो सुनता है, छोड़ते ही बंद। बटन और पेज अपनी जगह रहते हैं। */
+let ht=null;
+const holdOn=()=>{ht=null;$('toast').hidden=true;S.held=S.hold=true;S.T=S.live='';S.pick=-1;S.who=S.tab==='add'&&!S.sheet;navigator.vibrate?.(25);document.documentElement.classList.add('talking');listen();draw()};
+const holdOff=()=>{if(ht){clearTimeout(ht);ht=null;toast('माइक दबाकर रखो और बोलो');return}if(!S.hold)return;S.hold=false;document.documentElement.classList.remove('talking');if(S.mic)AI.dic.stop().catch(()=>{});draw()};
+const onMic=e=>e.target.closest?.('button.mic');
+document.addEventListener('pointerdown',e=>{swiped=false;if(!e.isPrimary||e.button||!onMic(e))return;if(!AI.dic||S.typed){A.ai({w:S.tab==='add'?1:0});draw();return}clearTimeout(ht);ht=setTimeout(holdOn,120)});
+document.addEventListener('pointerup',e=>{if(e.isPrimary)holdOff()},true);document.addEventListener('pointercancel',e=>{if(e.isPrimary){clearTimeout(ht);ht=null;holdOff()}},true);
+/* इजाज़त का डिब्बा खुला या app पीछे गई */
+addEventListener('blur',()=>{if(!S.mic)holdOff()});document.addEventListener('visibilitychange',()=>{if(document.hidden)holdOff()});
+/* दबाए रखने पर Chrome का अपना menu, शब्द चुनना या Google वाली पट्टी न खुले */
+document.addEventListener('touchstart',e=>{if(onMic(e))e.preventDefault()},{passive:false});
+for(const n of ['contextmenu','selectstart','dragstart'])document.addEventListener(n,e=>{if(S.hold||onMic(e))e.preventDefault()});
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&onMic(e)){e.preventDefault();if(!e.repeat&&!S.hold&&AI.dic)holdOn()}});document.addEventListener('keyup',e=>{if((e.key===' '||e.key==='Enter')&&S.hold)holdOff()});
 
 /* टीम के पेज पर दाएँ-बाएँ सरकाओ = अगला या पिछला टीम */
 let sw=null;

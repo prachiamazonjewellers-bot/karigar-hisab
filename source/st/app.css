@@ -16,7 +16,7 @@ html body header #hb{display:grid;place-items:center;flex:none;width:44px;height
 .bdg{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--rd);color:#fff;font:700 12px/19px system-ui;text-align:center}
 .hop,.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:3px 12px}.hop{display:flex;gap:8px}.hop .ch,.tabs .ch{flex:none}.hop .cur{border-color:var(--ac)!important;color:var(--ac)!important}
 .day{justify-content:space-between;margin:0 0 12px}.day b{font-size:18px;font-weight:800}.day button{width:44px;height:44px;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(255,255,255,.6);color:var(--tx);font-size:22px;line-height:1}
-html body #bn{max-width:460px}html body #bn button.main{color:var(--ac)}.mic{position:fixed;right:max(14px,calc(50vw - 306px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:19;display:flex;align-items:center;gap:6px;color:var(--ac)!important;-webkit-backdrop-filter:blur(22px)!important;backdrop-filter:blur(22px)!important}
+html body #bn{max-width:460px}html body #bn button.main{color:var(--ac)}
 
 /* लिस्ट */
 .ln{min-height:58px;padding:11px 0;font-size:16px;text-decoration:none}.ln b{font-size:16px;font-weight:600}.ln .gx b,.ln small{display:block}.ln small{line-height:1.4}.ln small.w,.ln small .w{color:var(--gd)}.ln.dn b{color:var(--mu);text-decoration:line-through}.ln>.mu,.ln>.go1{flex:none;font-size:15px}.go1{color:var(--mu)}.ln .go1{font-size:22px}
@@ -65,7 +65,7 @@ html.dark body :is(.tx,.card,.tk,.mt,.lst,.gi,.hr){background:linear-gradient(14
 html.dark body :is(header,#bn){background:rgba(26,30,44,.62);border-color:rgba(255,255,255,.16);box-shadow:var(--hl),0 10px 30px rgba(0,0,0,.4)}html.dark body #ttl{color:var(--tx)}
 html.dark body #bn button{color:var(--mu)}html.dark body #bn button.on{background:rgba(255,255,255,.17);color:var(--ac)}html.dark body #bn button.main{color:var(--ac)}
 html.dark body :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select){background-color:rgba(140,145,165,.18);color:var(--tx)}html.dark body :is(input,select):focus{background-color:rgba(140,145,165,.28);border-color:var(--ac)}
-html.dark body :is(button.s,.ch,.day button,.ph .slot>label,.ph div.has){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:var(--tx)}html.dark body .ph .slot>label:first-child:not(.has){border-color:var(--ac);color:var(--ac)}html.dark body .ph .glr{background:none;color:var(--ac)}html.dark body .mic{background:rgba(26,30,44,.7)}
+html.dark body :is(button.s,.ch,.day button,.ph .slot>label,.ph div.has){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:var(--tx)}html.dark body .ph .slot>label:first-child:not(.has){border-color:var(--ac);color:var(--ac)}html.dark body .ph .glr{background:none;color:var(--ac)}
 html.dark body button.ch.on.on.on{background:#007aff;border-color:#007aff;color:#fff}html.dark body .seg button{color:var(--tx)}html.dark body .seg button.on{background:rgba(255,255,255,.2)}
 html.dark body :is(.mt i,.ini){background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,255,255,.7))}html.dark .tkb:not(.kf){background:linear-gradient(0deg,var(--ac) var(--v),rgba(255,255,255,.08) var(--v))}html.dark .pinbox input:focus+div .cur{background:rgba(255,255,255,.12);border-color:var(--ac)}
 html.dark dialog{background:radial-gradient(60% 45% at 85% 4%,rgba(40,90,190,.45),transparent 70%),radial-gradient(55% 40% at 4% 30%,rgba(140,45,95,.32),transparent 70%),radial-gradient(60% 45% at 96% 68%,rgba(20,115,100,.32),transparent 70%),#090b14}html.dark body .send{background:#181c29;border-color:rgba(255,255,255,.16)}html.dark #veil{background:rgba(0,0,0,.6)}html.dark #toast{background:#007aff;color:#fff}html.dark .ln b,html.dark .ck>b{color:var(--tx)}html.dark .ln.dn b{color:var(--mu)}html.dark :is(.tn,.th b){color:var(--tx)}
@@ -74,8 +74,8 @@ html.dark dialog{background:radial-gradient(60% 45% at 85% 4%,rgba(40,90,190,.45
 html body *,html body *::before,html body *::after,html dialog{animation:none!important;transition:none!important}
 html{scroll-behavior:auto!important}html body button:active{transform:none}
 html:root:root body :is(header,#bn,.mic,.tx,.card,.tk,.mt,.hr,.so,.lst,.pd summary,#ask>div){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html:root body header{background:rgba(238,242,253,.96)}html:root body #bn{background:#f7f9ff}html:root body .mic{background:rgba(250,251,255,.97)}
-html.dark:root body :is(header,#bn,.mic){background:#181c29}
+html:root body header{background:rgba(238,242,253,.96)}html:root body #bn{background:#f7f9ff}
+html.dark:root body :is(header,#bn){background:#181c29}
 html body #bn{max-width:480px}html body #bn button{min-width:0;padding:8px 0}#ttl{padding-left:6px}
 /* लिखते समय कीबोर्ड खुला हो तो जगह के लिए पट्टी हटती है, बंद होते ही वापस */
 @media(max-height:480px){body:has(:is(dialog,main) input:is([type=text],[type=tel],[inputmode],:not([type])):focus) :is(#bn,.mic){display:none!important}body:has(:is(dialog,main) input:focus) .send{bottom:8px}}
@@ -90,6 +90,11 @@ html body #bn{max-width:400px}html body #bn button{font-size:12px}
 .pen{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ac)}.pen svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .edl{padding:14px 0;border-bottom:1px solid var(--bd)}.edl:last-child{border-bottom:0}html:root body .edl textarea{display:block;box-sizing:border-box;width:100%;margin-bottom:8px;padding:12px 14px;border:2px solid #007aff!important;border-radius:16px;background:#fff!important;color:#111318;font:inherit;font-size:17px;font-weight:600;line-height:1.4;resize:none}.edl textarea:focus{outline:3px solid rgba(0,122,255,.25)}html.dark:root body .edl textarea{background:#11141f!important;color:#f3f4f8}
 @media(max-height:480px){body:has(textarea:focus) :is(#bn,.mic,.send){display:none!important}}
-.mic,button.big-mic{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-body:has(main .send) .mic{bottom:calc(188px + env(safe-area-inset-bottom,0px))}
+button.mic{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 html body .dw .ln.up{border-bottom:0;border-top:1px solid rgba(60,60,67,.14)}html.dark body .dw .ln.up{border-color:rgba(255,255,255,.14)}
+/* माइक: पट्टी के दाएँ, हर पेज पर एक ही जगह; दबाने पर भी वहीं */
+:root{--bw:min(calc(100vw - 24px),440px)}
+html body:has(button.mic) #bn{left:calc(50% - var(--bw)/2);right:auto;margin:0;width:calc(var(--bw) - 78px);max-width:none}
+html body button.mic{position:fixed;left:calc(50% + var(--bw)/2 - 70px);bottom:calc(13px + env(safe-area-inset-bottom,0px));z-index:26;display:grid;place-items:center;width:70px;height:70px;padding:0;border:0;border-radius:50%;background:linear-gradient(180deg,#3d9bff,#007aff);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(0,122,255,.35)}button.mic svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}html body button.mic.on{background:linear-gradient(180deg,#ff6b61,#ff3b30);box-shadow:0 0 0 9px rgba(255,59,48,.22)}
+.live{position:fixed;left:calc(50% - var(--bw)/2);bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:27;box-sizing:border-box;width:var(--bw);padding:14px 18px;border-radius:24px;background:#fff;border:1px solid rgba(255,255,255,.95);box-shadow:0 12px 36px rgba(20,30,80,.28);pointer-events:none}.live b{display:block;font-size:19px;line-height:1.4}.live small{color:var(--mu);font-size:13.5px}html.dark .live{background:#1b2030;border-color:rgba(255,255,255,.16)}
+html.talking,html.talking *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}

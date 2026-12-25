@@ -16,7 +16,7 @@ with sync_playwright() as p:
         if g.locator('main [data-a=person]').count():a('main [data-a=person]')
         else:menu('s');a('main .p')
         g.fill('#pname',n);g.fill('#ppin',q);a('#dlg .p')
-    hmic('.mic');a('#dc [data-a=eok]');print('mic',R('#dc'));a('[data-a=pgive]')
+    hmic('.mic');a('main [data-a=eok]');print('mic',R());a('[data-a=pgive]')
     a('#dc header button') if g.evaluate('dlg.open') else None;a('#bn [data-k=h]');a('#bn [data-a=compose]');a('main [data-a=gvp]');a('[data-a=fph]');a('[data-a=fmode][data-k=dp]');a('main [data-a=dp]');a('main [data-a=dp]');a('main [data-a=pick]');a('#send .p');print('given',R('main'))
     b_=g.locator('main .tt').first.bounding_box();g.mouse.move(b_['x']+30,b_['y']+15);g.mouse.down();g.wait_for_timeout(650);g.mouse.up();g.wait_for_timeout(300);print('hold',R('#dc'));a('.sheet [data-k=w]');(a('#hb'),a('.tri [data-k=w]'));print('week',R('main'))
     out();pin('3030');print('team',R(),'| panels',g.locator('.pan').count());a('main .tbx');a('.sheet [data-k=f]');print('blocked',R('#toast'));g.set_input_files('[data-photo=z]','/tmp/b.jpg');g.wait_for_timeout(900);menu('at');a('[data-a=punch]');a('[data-a=punch]');print('att',R('main'))
