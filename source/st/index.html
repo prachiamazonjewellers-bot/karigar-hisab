@@ -5,7 +5,7 @@
 <meta name="claude:search" content="A Hindi staff task app for a jewellery shop, made for phones, in an iPhone-style liquid glass look with light and dark modes. One four-digit PIN opens the right panel: owner with every setting, manager for giving, removing and checking work, or team where each worker sees and ticks only their own tasks for today, the week and the month. Has a bottom icon bar, a side menu, attendance, a board and WhatsApp reports.">
 <script>
 /* थीम लाइट है; डार्क सिर्फ तब, जब चाँद वाला बटन दबाया हो */
-window.__mode=()=>{let m=null;try{m=localStorage.getItem('prachi-mode')}catch{}document.documentElement.classList.toggle('dark',m==='dark')};__mode();
+window.__mode=()=>{let m=null;try{m=localStorage.getItem('prachi-mode')}catch{}document.documentElement.classList.toggle('dark',m==='dark');let c=document.querySelector('meta[name=theme-color]');if(!c){c=document.createElement('meta');c.name='theme-color';document.head.append(c)}c.content=m==='dark'?'#181c29':'#eef2fd'};__mode();
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="theme.css">

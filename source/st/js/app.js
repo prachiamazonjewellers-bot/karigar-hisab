@@ -187,8 +187,7 @@ const A={
  hm(d){S.hm=Math.min(0,S.hm+ +d.n);month()},hs(d){S.hs=d.id},fph(){S.F.ph=!S.F.ph},eph(){store.put('tasks',S.sheet.t,{ph:!task().ph})},
  async bksave(){try{if(cloud&&!store.demo)await cloud.older('all');await S.dl.save({filename:`prachi-staff-backup-${day(0)}.json`,data:packed()});store.cfg.bk=day(0);store.save();toast('Backup save हो गया')}catch{toast('Save नहीं हुआ, "कॉपी करो" से ले लो')}draw()},
  async bkcopy(){if(cloud&&!store.demo)await cloud.older('all').catch(()=>{});if(await copy(packed(),'Backup कॉपी हो गया, WhatsApp पर खुद को भेज दो')){store.cfg.bk=day(0);store.save();draw()}},
- set(d){if(d.k==='f'&&doer(d.s)&&L.T(d.t).ph&&!store.DB.logs[L.lid(d.t,d.s)]?.z)return toast('पहले नीचे "काम के बाद" की फोटो डालो');S.sheet=null;undoable(d.k==='f'?'शाबाश! काम पूरा':L.ST[d.k][0]+' लिख दिया',()=>finish(d.t,d.s,d.k));navigator.vibrate?.(30)},
- why(d){const {t,s}=S.sheet;store.put('logs',L.lid(t,s),{tid:t,sid:s,date:L.date(),s:L.st({...task(),id:t},s),r:d.v});if(doer(s)&&on('nr'))note(boss(s),`${L.dn(man(s))} का काम रुका: ${task().title} (${d.v})`,'n');S.sheet=null;toast('ओनर को दिख जाएगा')},
+ set(d){if(d.k==='f'&&doer(d.s)&&L.T(d.t).ph&&!store.DB.logs[L.lid(d.t,d.s)]?.z)return toast('पहले नीचे "काम के बाद" की फोटो डालो');if(d.k==='f'||!S.sheet)S.sheet=null;undoable(d.k==='f'?'शाबाश! काम पूरा':L.ST[d.k][0]+' लिख दिया',()=>finish(d.t,d.s,d.k));navigator.vibrate?.(30)},
  say(d){const u=new SpeechSynthesisUtterance(L.T(d.t).title);u.lang='hi-IN';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)},
  compose(){if(S.sheet?.k==='snap'){camOff();S.sn=null;S.sheet=null}if(!crew().length){if(S.me==='owner')S.sheet={k:'person',id:''};else toast('पहले ओनर पैनल से टीम जोड़ो');return}A.close();const p=S.tab==='p',o=p&&man(S.open);
   /* चुने हुए काम न खोएँ: इसी page पर दोबारा दबाया तो ऊपर लौटो */
@@ -274,7 +273,6 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
  if(f==='gk')return aiOn(v('gk'));
  if(f==='add')send();if(f==='think')return think();if(f==='nredo'&&v(f))A.redogo({v:v(f)});if(f==='bktext'&&v(f)){restore(v(f));$(f)&&($(f).value='')}
  if(f==='msg'){const t=v('mtxt');if(!S.ms.length)return toast('पहले नाम चुनो');if(!t)return toast('संदेश लिखो');for(const s of S.ms)note(s,t,'nt',(S.me==='owner'?'ओनर':'मैनेजर')+' का संदेश');S.sheet=null;toast('संदेश भेज दिया')}
- if(f==='nwhy'&&v(f))A.why({v:v(f)});
  if(f==='person'){if(S.me!=='owner'){S.sheet=null;return draw()}const id=S.sheet.id,o=id==='owner'||id==='manager',s=man(id),n=v('pname'),p=v('ppin');if(!o&&!n)return toast('नाम लिखो');if(!/^\d{4}$/.test(p))return toast('PIN में 4 अंक डालो');if(taken(p,id))return toast('ये PIN किसी और का है, दूसरा डालो');
   if(o)c[id+'Pin']=p;else if(s){s.name=n;s.pin=p}else c.staff.push({id:uid(),name:n,pin:p});store.save();S.sheet=null;toast(o||s?'बदल गया':n+' जुड़ गया')}
  if(f==='newx'&&v(f)){const k=d?S.nk:'dep',t=v(f);if(k==='tpl')c.tpl.push({id:uid(),dept:d,title:t});else if(k==='var')(dep(d).v??=[]).push(t);else c.depts.push({id:uid(),name:t,p:d});store.save();$(f).value='';toast('जुड़ गया')}
