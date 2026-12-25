@@ -1,0 +1,94 @@
+/* theme.css = दी हुई "iOS Liquid Glass (Light)" थीम, बिना बदले। यहाँ सिर्फ वो चीज़ें हैं जो थीम में नहीं थीं:
+   टिक बॉक्स, PIN के खाने, फोटो के खाने, शीट, माइक, और डार्क मोड। रंग सब थीम के var() से। */
+h1{font-size:24px;font-weight:800;line-height:1.25;letter-spacing:-.3px;margin:0}h3{margin:22px 4px 10px}h4{font-size:13px;font-weight:600;color:var(--mu);margin:16px 4px 6px}p{margin:0}h4 label{margin:0}
+.r{display:flex;align-items:center;gap:10px}.gx{flex:1;min-width:0}.wr{display:flex;flex-wrap:wrap;gap:8px}.stk{display:grid;gap:12px}.c{text-align:center}.w{color:var(--gd)}.f{width:100%}.gap{height:18px}
+button,label{cursor:pointer}[hidden]{display:none!important}
+main{padding-top:92px;padding-bottom:180px;min-height:100dvh}main>.mu:first-of-type{margin-bottom:8px}main.wd{max-width:1160px}main>h3:first-of-type,.card+h3{margin-top:18px}
+body button.p{margin-top:0;min-height:50px;padding:12px 18px}body button.s{min-height:48px;font-size:15px}button.p.fit,button.s.fit{width:auto;flex:none}body button.p.xl{min-height:66px;font-size:20px;font-weight:700}
+.lk.gx{text-align:left}.lk{border:0;background:none;min-height:44px;padding:0 6px;font:inherit;font-size:15px;font-weight:600;color:var(--ac)}button:disabled{opacity:.55}
+body :is(.ch){min-height:44px}.two{gap:10px}
+
+/* header: बाएँ मेन्यू, दाएँ घंटी और लाइट/डार्क */
+html body header{gap:8px;padding:10px 14px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+html body header #hb{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;font-size:24px}
+#ttl{flex:1;min-width:0;line-height:1.38;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ttl small{display:block;font-size:13px;font-weight:600;color:var(--mu);letter-spacing:0}
+.hbt{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(120,120,128,.16);color:var(--tx)}
+.bdg{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--rd);color:#fff;font:700 12px/19px system-ui;text-align:center}
+.hop,.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:3px 12px}.hop{display:flex;gap:8px}.hop .ch,.tabs .ch{flex:none}.hop .cur{border-color:var(--ac)!important;color:var(--ac)!important}
+.day{justify-content:space-between;margin:0 0 12px}.day b{font-size:18px;font-weight:800}.day button{width:44px;height:44px;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(255,255,255,.6);color:var(--tx);font-size:22px;line-height:1}
+html body #bn{max-width:460px}html body #bn button.main{color:var(--ac)}.mic{position:fixed;right:max(14px,calc(50vw - 306px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:19;display:flex;align-items:center;gap:6px;color:var(--ac)!important;-webkit-backdrop-filter:blur(22px)!important;backdrop-filter:blur(22px)!important}
+
+/* लिस्ट */
+.ln{min-height:58px;padding:11px 0;font-size:16px;text-decoration:none}.ln b{font-size:16px;font-weight:600}.ln .gx b,.ln small{display:block}.ln small{line-height:1.4}.ln small.w,.ln small .w{color:var(--gd)}.ln.dn b{color:var(--mu);text-decoration:line-through}.ln>.mu,.ln>.go1{flex:none;font-size:15px}.go1{color:var(--mu)}.ln .go1{font-size:22px}
+.lg .ln{min-height:72px}.lg .ln b{font-size:18px;font-weight:700}.none{color:var(--mu);padding:18px 0}.lst>.wr{border-bottom:1px solid var(--bd)}button.tt{border:0;background:none;padding:4px 0;min-height:44px;font:inherit;color:inherit;text-align:left}
+.ini{display:grid;place-items:center;flex:none!important;width:46px;height:46px;border-radius:14px;font-weight:800;font-size:18px;color:var(--t);background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.4));border:1px solid rgba(255,255,255,.95);box-shadow:var(--hl),0 6px 14px color-mix(in srgb,var(--t) 24%,transparent)}
+.ln{--t:#007aff}.ln:nth-child(6n+1){--t:#c26a00}.ln:nth-child(6n+3){--t:#1f8f46}.ln:nth-child(6n+4){--t:#8e3cc0}.ln:nth-child(6n+5){--t:#d6274a}.ln:nth-child(6n+6){--t:#1b7f93}
+.tbx{display:grid;place-items:center;flex:none;width:52px;height:52px;margin:-4px -6px -4px -12px;padding:0;border:0;background:none}
+.tkb{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--ac);background:linear-gradient(0deg,var(--ac) var(--v),rgba(255,255,255,.75) var(--v))}.tkb.kf{background:linear-gradient(180deg,#3d9bff,#007aff)}.tkb svg{width:20px;height:20px;color:#fff;stroke-width:3}#bn i,.mt i{font-style:normal}
+[data-lp]{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}[data-swipe]{touch-action:pan-y}[data-swipe] :is(.tabs,.hop){touch-action:pan-x}
+.new{width:11px;height:11px;border-radius:50%;background:var(--ac);flex:none}.bar1{display:block;height:7px;margin-top:8px;border-radius:4px;background:var(--s2);overflow:hidden}.bar1 i{display:block;height:100%;border-radius:4px;background:var(--ac)}
+.tk .sm{margin:12px 0 0}.ck{display:grid;gap:10px}.ck>b{font-size:18px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-12px;padding:0 12px 30px;scroll-padding-inline:12px}.board>div{scroll-snap-align:start;min-width:0}
+
+/* शीट और साइड मेन्यू */
+/* हर शीट पूरा पेज है; नीचे की पट्टी उसके ऊपर दिखती और दबती रहती है */
+dialog{position:fixed;inset:0;z-index:22;border:0;padding:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;overflow:auto;color:var(--tx);background:radial-gradient(60% 45% at 85% 4%,rgba(120,170,255,.6),transparent 70%),radial-gradient(55% 40% at 4% 30%,rgba(255,170,205,.5),transparent 70%),radial-gradient(60% 45% at 96% 68%,rgba(150,232,212,.55),transparent 70%),radial-gradient(60% 40% at 8% 100%,rgba(255,216,160,.55),transparent 70%),#eef1fa;overscroll-behavior:contain}
+#veil{position:fixed;inset:0;z-index:21;background:rgba(20,28,70,.34)}html.lock,html.lock body{overflow:hidden}
+html body #bn{z-index:25}
+.sheet{box-sizing:border-box;max-width:640px;min-height:100dvh;margin:0 auto;padding:calc(92px + env(safe-area-inset-top,0px)) 12px calc(112px + env(safe-area-inset-bottom,0px))}.sheet.ai,main:has(>.send),main:has(.nts+.send){display:flex;flex-direction:column}main:has(>.send){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.hbk{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--tx);font-size:24px;line-height:1}.ttl{flex:1;min-width:0;padding-left:6px;font-size:28px;font-weight:800;letter-spacing:-.4px;line-height:1.38;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.send{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:3;margin:auto 0 0;padding:10px;background:#f3f6fe;border:1px solid rgba(255,255,255,.95);border-radius:26px;box-shadow:0 8px 28px rgba(40,60,140,.16)}.send p{margin:0 6px 8px}
+/* नाम के और काम जोड़ने के खाने */
+html body .nts{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}html body .nts.two2{grid-template-columns:1fr 1fr}html body .nts .mt{position:relative;min-height:128px;gap:4px;padding:12px 6px;border-radius:22px}html body .nts.two2 .mt{min-height:104px}html body .nts .mt i{width:50px;height:50px;border-radius:15px;margin-bottom:4px;font-style:normal;font-size:20px;font-weight:700;color:color-mix(in srgb,var(--t) 78%,#000)}html body .nts .mt b{max-width:100%;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.nts .mt small{font-size:12.5px;color:var(--mu)}html body .nts .mt.on{outline:3px solid #007aff;outline-offset:-3px}
+.nch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0}html body .nch .ch{min-height:54px;border-radius:16px;padding:6px;white-space:normal}
+.pan{margin:14px 0 12px}.pan button{display:grid;justify-items:center;gap:2px;font-size:14px}.pan .on{color:var(--ac)!important}
+/* मेन्यू पेज: सारे खाने एक ही स्क्रीन में */
+html body .menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;grid-auto-rows:clamp(72px,calc((100dvh - 340px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px))/4),128px)}html body .menu .mt{position:relative;gap:7px;padding:8px 4px;border-radius:22px}html body .menu .mt i{width:46px;height:46px;border-radius:14px}html body .menu .mt b{font-size:14px;line-height:1.25}main:has(.menu){padding-bottom:104px}@media(max-height:740px){html body .menu .mt{gap:4px;padding:5px 3px}html body .menu .mt i{width:36px;height:36px;border-radius:12px}.menu .mt i svg{width:22px;height:22px}html body .menu .mt b{font-size:13px}main:has(.menu) .pan{margin:4px 0 10px}}.menu .bdg{top:7px;right:9px}.mt .bdg{top:8px;right:10px}
+
+/* PIN */
+main.full{display:block;padding-top:max(84px,15dvh);max-width:440px}main.full .card{padding:26px 16px 18px}.corner{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px}
+.pinbox{position:relative;width:min(100%,290px);margin:8px auto}.pinbox div{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.pinbox i{display:grid;place-items:center;height:66px;border-radius:16px;background:rgba(120,120,128,.12);border:1.5px solid transparent}.pinbox i.on::after{content:"";width:15px;height:15px;border-radius:50%;background:var(--tx)}.pinbox input{position:absolute;inset:0;z-index:1;height:100%;opacity:0;cursor:pointer}.pinbox input:focus+div .cur{border-color:#007aff;background:#fff}
+
+/* फोटो */
+.ph label{color:var(--ac);margin:0}.ph .slot{display:grid;align-content:start;gap:4px;min-width:0}.ph .slot>label:first-child,.ph div.has{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:4px;min-height:108px;padding:10px;border-radius:18px;border:1.5px dashed var(--ac);background:rgba(255,255,255,.55);font-size:14px;text-align:center;overflow:hidden}
+.ph .slot>label.has,.ph div.has{border:1px solid rgba(255,255,255,.85);color:var(--tx);padding:6px 6px 10px}.ph img{display:block;width:100%;border-radius:14px;aspect-ratio:4/3;object-fit:cover}.ph small{color:var(--mu)}.ph label:focus-within{outline:2px solid var(--ac);outline-offset:2px}.glr{display:grid;place-items:center;min-height:44px;position:relative}
+html body input.file{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0}
+
+/* माइक और सूचना */
+.talk{display:grid;justify-items:center;gap:12px;padding:8px 0 16px;text-align:center}.talk .mu{font-size:15px}.big-mic{display:grid;place-items:center;width:124px;height:124px;padding:0;border:0;border-radius:50%;background:linear-gradient(180deg,#3d9bff,#007aff);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px rgba(0,122,255,.35)}.big-mic.on{box-shadow:0 0 0 14px rgba(0,122,255,.18)}.big-mic svg{width:56px;height:56px}span.big-mic{width:84px;height:84px}span.big-mic svg{width:40px;height:40px}.said{font-size:21px;font-weight:700;line-height:1.35}
+#toast{position:fixed;inset:auto 14px calc(158px + env(safe-area-inset-bottom,0px));z-index:50;max-width:460px;margin:auto;display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 6px 6px 20px;border-radius:28px;background:var(--ac);color:var(--on);font-size:15px;font-weight:600;box-shadow:0 12px 36px rgba(20,30,80,.3)}#toast .s{width:auto;color:#007aff!important;background:#fff!important;min-height:44px;padding:8px 18px;font-size:15px}body:has(.full) #toast{inset:calc(12px + env(safe-area-inset-top)) 14px auto}html.lock #toast,body:has(.menu) #toast,body:has(.nts) #toast,body:has(.send) #toast{inset:calc(10px + env(safe-area-inset-top,0px)) 14px auto 64px}
+
+/* डार्क मोड (थीम फ़ाइल में नहीं था, उसी काँच का रात वाला रूप) */
+html.dark:root:root:root:root{--bg:#090b14;--cd:#1a1e2b;--s2:rgba(140,145,165,.2);--tx:#f3f4f8;--mu:#a9aebd;--ac:#5aaeff;--bd:rgba(255,255,255,.14);--gd:#ffbe6b;--gn:#5fd38a;--rd:#ff6259;--hl:inset 0 1px 0 rgba(255,255,255,.16);color-scheme:dark}
+html.dark,html.dark .send{background:#0d101b}html.dark body::before{background:radial-gradient(60% 45% at 85% 4%,rgba(40,90,190,.45),transparent 70%),radial-gradient(55% 40% at 4% 30%,rgba(140,45,95,.32),transparent 70%),radial-gradient(60% 45% at 96% 68%,rgba(20,115,100,.32),transparent 70%),radial-gradient(60% 40% at 8% 100%,rgba(130,85,25,.28),transparent 70%),#090b14}
+html.dark body :is(.tx,.card,.tk,.mt,.lst,.gi,.hr){background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.05));border-color:rgba(255,255,255,.16);box-shadow:var(--hl),0 10px 32px rgba(0,0,0,.35)}
+html.dark body :is(header,#bn){background:rgba(26,30,44,.62);border-color:rgba(255,255,255,.16);box-shadow:var(--hl),0 10px 30px rgba(0,0,0,.4)}html.dark body #ttl{color:var(--tx)}
+html.dark body #bn button{color:var(--mu)}html.dark body #bn button.on{background:rgba(255,255,255,.17);color:var(--ac)}html.dark body #bn button.main{color:var(--ac)}
+html.dark body :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select){background-color:rgba(140,145,165,.18);color:var(--tx)}html.dark body :is(input,select):focus{background-color:rgba(140,145,165,.28);border-color:var(--ac)}
+html.dark body :is(button.s,.ch,.day button,.ph .slot>label,.ph div.has){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:var(--tx)}html.dark body .ph .slot>label:first-child:not(.has){border-color:var(--ac);color:var(--ac)}html.dark body .ph .glr{background:none;color:var(--ac)}html.dark body .mic{background:rgba(26,30,44,.7)}
+html.dark body button.ch.on.on.on{background:#007aff;border-color:#007aff;color:#fff}html.dark body .seg button{color:var(--tx)}html.dark body .seg button.on{background:rgba(255,255,255,.2)}
+html.dark body :is(.mt i,.ini){background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,255,255,.7))}html.dark .tkb:not(.kf){background:linear-gradient(0deg,var(--ac) var(--v),rgba(255,255,255,.08) var(--v))}html.dark .pinbox input:focus+div .cur{background:rgba(255,255,255,.12);border-color:var(--ac)}
+html.dark dialog{background:radial-gradient(60% 45% at 85% 4%,rgba(40,90,190,.45),transparent 70%),radial-gradient(55% 40% at 4% 30%,rgba(140,45,95,.32),transparent 70%),radial-gradient(60% 45% at 96% 68%,rgba(20,115,100,.32),transparent 70%),#090b14}html.dark body .send{background:#181c29;border-color:rgba(255,255,255,.16)}html.dark #veil{background:rgba(0,0,0,.6)}html.dark #toast{background:#007aff;color:#fff}html.dark .ln b,html.dark .ck>b{color:var(--tx)}html.dark .ln.dn b{color:var(--mu)}html.dark :is(.tn,.th b){color:var(--tx)}
+
+/* हल्का चले: कोई animation नहीं, और चलते हुए धुंधला काँच (blur) नहीं, क्योंकि फ़ोन पर lag उसी से आता है। काँच का रंग और चमक वही है। */
+html body *,html body *::before,html body *::after,html dialog{animation:none!important;transition:none!important}
+html{scroll-behavior:auto!important}html body button:active{transform:none}
+html:root:root body :is(header,#bn,.mic,.tx,.card,.tk,.mt,.hr,.so,.lst,.pd summary,#ask>div){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root body header{background:rgba(238,242,253,.96)}html:root body #bn{background:#f7f9ff}html:root body .mic{background:rgba(250,251,255,.97)}
+html.dark:root body :is(header,#bn,.mic){background:#181c29}
+html body #bn{max-width:480px}html body #bn button{min-width:0;padding:8px 0}#ttl{padding-left:6px}
+/* लिखते समय कीबोर्ड खुला हो तो जगह के लिए पट्टी हटती है, बंद होते ही वापस */
+@media(max-height:480px){body:has(:is(dialog,main) input:is([type=text],[type=tel],[inputmode],:not([type])):focus) :is(#bn,.mic){display:none!important}body:has(:is(dialog,main) input:focus) .send{bottom:8px}}
+
+/* ऊपर 3 लाइन: बाईं तरफ से ऊपर से नीचे तक पूरी panel */
+dialog.tri{inset:0 auto 0 0;z-index:40;margin:0;width:min(310px,82vw);height:100dvh;max-height:none;border:0;border-radius:0 28px 28px 0;background:#fff}
+dialog.tri .sheet{min-height:100%;padding:0;background:none;display:flex;flex-direction:column}
+.dw{min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(14px + env(safe-area-inset-bottom,0px))}.dw h1{margin:0;font-size:24px}.dwl{flex:1;margin-top:10px}.dw .ln{width:100%;min-height:76px;border-bottom:1px solid rgba(60,60,67,.14)}.dw .ln.out{border:0;border-top:1px solid rgba(60,60,67,.14);color:#d70015}.dw .out b{color:#d70015}.ini svg{width:25px;height:25px}
+html.dark dialog.tri{background:#141825}html.dark .dw .ln{border-color:rgba(255,255,255,.14)}html.dark .dw .out,html.dark .dw .out b{color:#ff6961}
+html body #bn{max-width:400px}html body #bn button{font-size:12px}
+.nts+.send{margin-top:16px}
+.pen{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ac)}.pen svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.edl{padding:14px 0;border-bottom:1px solid var(--bd)}.edl:last-child{border-bottom:0}html:root body .edl textarea{display:block;box-sizing:border-box;width:100%;margin-bottom:8px;padding:12px 14px;border:2px solid #007aff!important;border-radius:16px;background:#fff!important;color:#111318;font:inherit;font-size:17px;font-weight:600;line-height:1.4;resize:none}.edl textarea:focus{outline:3px solid rgba(0,122,255,.25)}html.dark:root body .edl textarea{background:#11141f!important;color:#f3f4f8}
+@media(max-height:480px){body:has(textarea:focus) :is(#bn,.mic,.send){display:none!important}}
+.mic,button.big-mic{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+body:has(main .send) .mic{bottom:calc(188px + env(safe-area-inset-bottom,0px))}

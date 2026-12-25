@@ -1,0 +1,33 @@
+from playwright.sync_api import sync_playwright
+from PIL import Image as I_
+I_.new('RGB',(900,700),'#c88a3c').save('/tmp/b.jpg')
+with sync_playwright() as p:
+    b=p.chromium.launch();c=b.new_context(viewport={'width':390,'height':800},accept_downloads=True);g=c.new_page();g.set_default_timeout(5000);er=[];g.on('pageerror',lambda e:er.append(str(e)))
+    g.route('**/fonts.googleapis.com/**',lambda r:r.abort())
+    g.add_init_script(open('mock.js').read())
+    def hmic(s,ms=600):
+        q=g.locator(s).first.bounding_box();g.mouse.move(q['x']+q['width']/2,q['y']+q['height']/2);g.mouse.down();g.wait_for_timeout(ms);g.mouse.up();g.wait_for_timeout(350)
+    U='file:///home/claude/prachi-staff-task.html';a=lambda s:(g.locator(s).first.click(),g.wait_for_timeout(430));pin=lambda x:(g.keyboard.type(x),g.wait_for_timeout(500));R=lambda q='#root':g.inner_text(q).replace('\n','|')
+    def out():a('#bn button');a('#hb');a('.tri [data-a=out]')
+    menu=lambda k:(a('#bn [data-k=mn]'),a(f'main [data-a=tab][data-k={k}]'))
+    g.goto(U);g.wait_for_timeout(400);print('dark default',g.evaluate("document.documentElement.classList.contains('dark')"))
+    for q in ['1010','1010','2020','2020']:pin(q)
+    for n,q in [('सोनू','3030'),('पूजा','4040')]:
+        if g.locator('main [data-a=person]').count():a('main [data-a=person]')
+        else:menu('s');a('main .p')
+        g.fill('#pname',n);g.fill('#ppin',q);a('#dlg .p')
+    hmic('.mic');a('#dc [data-a=eok]');print('mic',R('#dc'));a('[data-a=pgive]')
+    a('#dc header button') if g.evaluate('dlg.open') else None;a('#bn [data-k=h]');a('#bn [data-a=compose]');a('main [data-a=gvp]');a('[data-a=fph]');a('[data-a=fmode][data-k=dp]');a('main [data-a=dp]');a('main [data-a=dp]');a('main [data-a=pick]');a('#send .p');print('given',R('main'))
+    b_=g.locator('main .tt').first.bounding_box();g.mouse.move(b_['x']+30,b_['y']+15);g.mouse.down();g.wait_for_timeout(650);g.mouse.up();g.wait_for_timeout(300);print('hold',R('#dc'));a('.sheet [data-k=w]');(a('#hb'),a('.tri [data-k=w]'));print('week',R('main'))
+    out();pin('3030');print('team',R(),'| panels',g.locator('.pan').count());a('main .tbx');a('.sheet [data-k=f]');print('blocked',R('#toast'));g.set_input_files('[data-photo=z]','/tmp/b.jpg');g.wait_for_timeout(900);menu('at');a('[data-a=punch]');a('[data-a=punch]');print('att',R('main'))
+    out();pin('1010');a('main [data-k=ck]');g.wait_for_timeout(300);a('[data-a=redo]');a('[data-a=redogo]');print(R('#toast'));menu('hs');print('hist',R('main'));a('main [data-a=hs]')
+    menu('bk')
+    with g.expect_download() as d:g.locator('[data-a=bksave]').click()
+    d.value.save_as('/tmp/k.json');g.set_input_files('[data-restore]','/tmp/k.json');g.wait_for_timeout(400);print(R('#toast'))
+    a('#bn [data-k=mn]');print('switch left',g.locator('.pan,.hop,[data-a=panel],[data-a=enter]').count());a('#bn [data-k=h]');a('main [data-a=openp]');print('owner sees',R('main'));a('#bn [data-k=h]')
+    a('[data-a=flip]');(a('#hb'),a('.tri [data-k=d]'));g.screenshot(path='/home/claude/s1.png');menu('hs');a('main [data-a=hs]');a('#bn [data-k=mn]');g.screenshot(path='/home/claude/s2.png');a('#bn [data-k=h]');a('[data-a=flip]')
+    a('#bn [data-a=compose]');a('main [data-a=gvp]');g.screenshot(path='/home/claude/s3.png');a('#bn [data-k=h]');g.wait_for_timeout(300);a('main .lg .ln');g.screenshot(path='/home/claude/s4.png')
+    g.goto(U);g.wait_for_timeout(300);print('reload',R()[:40],'ERR',er)
+o=I_.new('RGB',(1590,800),'gray')
+for j in range(4):o.paste(I_.open(f'/home/claude/s{j+1}.png').convert('RGB'),(j*400,0))
+o.save('/home/claude/n0.png')

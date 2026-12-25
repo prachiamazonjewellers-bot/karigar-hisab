@@ -1,0 +1,104 @@
+/* हिसाब-किताब: कौन सा काम किस दिन दिखे, कितना हुआ, और लिखी हुई लाइन को समझना */
+import {store,uid,blank} from './store.js';
+import {full} from './words.js';
+const two=n=>n<10?'0'+n:''+n,fmt=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
+export const day=n=>{const d=new Date();if(n)d.setDate(d.getDate()+n);return fmt(d)};
+/* एक बार निकाला हुआ हिसाब तब तक याद रहता है जब तक data या तारीख न बदले: हर दबाव पर दोबारा नहीं गिनते */
+const kept=new Map();let kr='';
+export const once=(k,f)=>{const r=store.rev+'|'+store.demo+'|'+day(0);if(r!==kr){kept.clear();kr=r}if(!kept.has(k))kept.set(k,f());return kept.get(k)};
+export const nice=d=>d===day(0)?'आज':d===day(1)?'कल':d===day(-1)?'बीता कल':d.split('-').reverse().join('/');
+export const clock=ms=>{const d=new Date(ms),h=d.getHours();return (h%12||12)+':'+two(d.getMinutes())+(h<12?' am':' pm')};
+export const ST={n:['नहीं हुआ',0],h:['आधा हुआ',50],b:['थोड़ा बचा',75],f:['पूरा हुआ',100]};
+/* काम तीन तरह के: d = आज का, w = हफ्ते का (सोमवार से), m = महीने का। टिक उसी दिन/हफ्ते/महीने के लिए गिना जाता है। */
+export const PER={d:['आज','आज के काम','रोज़ अपने आप'],w:['हफ्ता','हफ्ते के काम','हर हफ्ते अपने आप'],m:['महीना','महीने के काम','हर महीने अपने आप']};
+export const per=t=>t.per||'d';
+export const pkey=(p,d)=>{if(p==='m')return d.slice(0,7)+'-01';if(p!=='w')return d;const [y,m,g]=d.split('-').map(Number),x=new Date(y,m-1,g);x.setDate(x.getDate()-(x.getDay()+6)%7);return fmt(x)};
+export const view={off:0};export const date=()=>day(view.off);
+export const staff=()=>store.cfg.staff,man=id=>staff().find(s=>s.id===id);
+export const kids=p=>store.cfg.depts.filter(d=>(d.p||'')===p),dep=id=>store.cfg.depts.find(d=>d.id===id);
+export const works=id=>(store.cfg.tpl||[]).filter(x=>x.dept===id);
+export const short=n=>n.includes(' — ')?n.split(' — ')[1]:n;
+export const path=id=>{const a=[];let x=dep(id);while(x){a.unshift(short(x.name));x=dep(x.p)}return a.join(' › ')};
+/* gone = हटाया हुआ काम जिस पर कुछ हुआ था: लिस्ट में नहीं दिखता, पर हिसाब में गिना जाता है */
+const every=()=>once('every',()=>Object.entries(store.DB.tasks).map(([id,t])=>({...t,id})));
+export const tasks=()=>once('tasks',()=>every().filter(t=>!t.gone));
+export const lid=(t,s)=>`${t}_${s}_${pkey(per(store.DB.tasks[t]||{}),date())}`,log=(t,s)=>store.DB.logs[lid(t.id,s)]||{};
+export const st=(t,s)=>log(t,s).s||(!t.rep&&t.st?.[s])||'n';
+const vis=(t,s,d)=>t.sids.includes(s)&&(t.rep?pkey(per(t),d)>=pkey(per(t),t.date)&&(!t.end||d<=t.end):pkey(per(t),t.date)===pkey(per(t),d)||!!store.DB.logs[`${t.id}_${s}_${pkey(per(t),d)}`]?.s||(d===day(0)&&t.date<d&&(t.st?.[s]||'n')!=='f'));
+const byS=s=>once('by'+s,()=>tasks().filter(t=>t.sids.includes(s)));
+export const list=(s,p)=>once('l'+s+(p||'')+view.off,()=>byS(s).filter(t=>(!p||per(t)===p)&&vis(t,s,date())).sort((a,b)=>(b.pri==='h')-(a.pri==='h')||(a.due||'9').localeCompare(b.due||'9')));
+export const sts=(s,p)=>list(s,p).map(t=>st(t,s)),done=a=>a.filter(k=>k==='f').length;
+export const score=s=>{const a=sts(s);return a.length?Math.round(a.reduce((n,k)=>n+ST[k][1],0)/a.length):0};
+export const setSt=(t,s,k)=>{store.put('logs',lid(t,s),{tid:t,sid:s,date:date(),s:k,...(k==='f'||k==='n'?{r:''}:{})});const T=store.DB.tasks[t];if(!T.rep&&!view.off)store.put('tasks',t,{st:{...T.st,[s]:k}})};
+export const punches=s=>Object.entries(store.DB.att).filter(([,a])=>a.sid===s&&a.date===date()).map(([id,a])=>({...a,id})).sort((a,b)=>a.ms-b.ms);
+export function hours(s){let t=0,i=null;for(const p of punches(s)){if(p.k==='i')i??=p.ms;else if(i){t+=p.ms-i;i=null}}return t/36e5}
+export const names=a=>a.length>1&&a.length===staff().length?'सब':a.map(i=>man(i)?.name).filter(Boolean).join(', ');
+export function report(r){let o=`*${r?'शाम की रिपोर्ट':'आज का काम'} – ${date().split('-').reverse().join('/')}*\n`;
+ for(const s of staff()){const L=list(s.id);if(!L.length)continue;o+=`\n*${s.name}*${r?` – ${score(s.id)}%`:''}\n`;
+  L.forEach((t,i)=>{const n=log(t,s.id).r;o+=`${i+1}. ${t.pri==='h'?'*ज़रूरी* ':''}${t.title}${per(t)==='d'?'':per(t)==='w'?' [हफ्ते का]':' [महीने का]'}${r?' → '+ST[st(t,s.id)][0]+(n?` (${n})`:''):t.due?` (आखिरी ${nice(t.due)})`:''}\n`})}return o}
+
+/* "राहुल और पूजा को झुमकी पैकिंग कल ज़रूरी, अमित को सफाई" → अलग-अलग काम */
+const nmc=new Map();export const nm=s=>{let r=nmc.get(s);if(r===undefined){if(nmc.size>8000)nmc.clear();nmc.set(s,r=nm1(s))}return r};
+const nm1=s=>s.normalize('NFD').replace(/\u093c/g,'').toLowerCase().replace(/[।.!?:]+$/,'');
+const is=(w,...a)=>a.some(x=>nm(x)===w);
+export const deptOf=x=>{const nt=' '+nm(x)+' ';return store.cfg.depts.filter(d=>d.p).map(d=>[d.id,nm(d.name)]).filter(([,n])=>nt.includes(' '+n+' ')).sort((a,b)=>nt.indexOf(a[1])-nt.indexOf(b[1])||b[1].length-a[1].length)[0]?.[0]||''};
+
+/* किसी टीम का महीने का हिसाब: हर दिया हुआ काम, और बार-बार वाला काम हर दिन/हफ्ते/महीने अलग गिना जाता है */
+export function hist(sid,ym){const out=[],T=day(0),[y,m]=ym.split('-').map(Number),end=new Date(y,m,0).getDate(),D=[...Array(end)].map((_,i)=>`${ym}-${String(i+1).padStart(2,'0')}`).filter(d=>d<=T);
+ for(const t of every()){if(!t.sids.includes(sid))continue;const p=per(t),row=k=>{const l=store.DB.logs[`${t.id}_${sid}_${k}`];return{t,d:k,s:l?.s||'n',l:l||{}}};
+  if(t.rep){for(const k of new Set(D.map(d=>pkey(p,d))))if(k.startsWith(ym)&&k>=pkey(p,t.date)&&(!t.end||k<=t.end)){const x=row(k);if(!t.gone||x.s==='f')out.push(x)}}
+  else if(t.date.startsWith(ym)&&t.date<=T){const x=row(pkey(p,t.date));x.d=t.date;x.s=t.st?.[sid]||x.s;if(!t.gone||x.s==='f')out.push(x)}}
+ return out.sort((a,b)=>b.d.localeCompare(a.d))}
+export const came=(sid,ym)=>new Set(Object.values(store.DB.att).filter(a=>a.sid===sid&&a.k==='i'&&a.date.startsWith(ym)).map(a=>a.date)).size;
+/* जाँच के लिए रुके काम */
+export const waiting=()=>once('wait',()=>Object.entries(store.DB.logs).filter(([,l])=>l.c==='w'&&l.s==='f'&&store.DB.tasks[l.tid]&&!store.DB.tasks[l.tid].gone&&man(l.sid)).map(([key,l])=>({key,l,t:{...store.DB.tasks[l.tid],id:l.tid},s:man(l.sid)})).sort((a,b)=>(a.l.ft||0)-(b.l.ft||0)));
+/* काम को आज/हफ्ता/महीना में ले जाना, अब तक की प्रगति और फोटो साथ रहती हैं */
+export function shift(id,p){const t=store.DB.tasks[id];if(per(t)===p)return;const old=t.sids.map(s=>[s,st({...t,id},s),store.DB.logs[lid(id,s)]]);store.put('tasks',id,{per:p,...(t.rep?{}:{date:day(0)})});for(const [s,k,l] of old)if(l||k!=='n')store.put('logs',lid(id,s),{...l,tid:id,sid:s,date:date(),s:k})}
+
+/* अपने आप सुझाव: पहले किसको, कौन सा काम, कितने दिन में दिया था, उसी से सीखता है। इसमें AI या internet नहीं लगता। */
+const gap=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+export const skey=(title,sid)=>nm(title)+'|'+sid;
+const now=s=>once('now'+s,()=>{const T=day(0);return new Set(byS(s).filter(t=>t.date>T||vis(t,s,T)).map(t=>nm(t.title)))});
+export const given=(title,sid)=>now(sid).has(nm(title));
+export const hidden=k=>(store.cfg.no?.[k]||'')>day(0);
+/* माइक एक बात के कई अंदाज़े देता है: जिसमें टीम के नाम और दुकान के शब्द सबसे ज़्यादा हों वो लेते हैं */
+const vocab=()=>once('voc',()=>{const s=new Set(),add=t=>{for(const w of nm(t).split(/[\s,()\/›—-]+/))if(w.length>1)s.add(w)};staff().forEach(x=>add(x.name));for(const d of store.cfg.depts){add(d.name);(d.v||[]).forEach(add)}(store.cfg.tpl||[]).forEach(t=>add(t.title));tasks().forEach(t=>add(t.title));return s});
+export const best=A=>{const V=vocab(),N=new Set(staff().map(s=>nm(s.name.split(/\s+/)[0]))),sc=t=>nm(t).split(/\s+/).reduce((n,w)=>n+(N.has(w)?2:V.has(w)?1:0),0);let b=A[0]||'',m=sc(b);for(const t of A.slice(1)){const k=sc(t);if(k>m){m=k;b=t}}return b};
+/* पुराने कामों की लिस्ट: जो अभी चल रहे हैं उन्हें छोड़कर, इसी मेंबर के पहले */
+export const olds=sids=>once('old'+sids,()=>{const m=new Map();for(const t of tasks()){const k=nm(t.title),mine=t.sids.some(s=>sids.includes(s)),o=m.get(k);if(!o)m.set(k,{title:t.title,dept:t.dept||'',d:t.date,mine});else{o.mine||=mine;if(t.date>o.d)o.d=t.date}}
+ return [...m.values()].filter(x=>!sids.every(s=>given(x.title,s))).sort((a,b)=>b.mine-a.mine||b.d.localeCompare(a.d)).slice(0,60)});
+export const suggest=()=>once('sug',suggest1);
+function suggest1(){const H={},T=day(0);
+ for(const t of tasks())if(!t.rep)for(const s of t.sids)if(man(s))(H[skey(t.title,s)]??={t,s,d:new Set()}).d.add(t.date);
+ const out={};for(const [k,{t,s,d}] of Object.entries(H)){const D=[...d].sort();if(D.length<2||hidden(k)||given(t.title,s))continue;
+  const g=D.slice(1).map((x,i)=>gap(D[i],x)).sort((a,b)=>a-b),m=Math.max(1,g[g.length>>1]),n=gap(D.at(-1),T);if(n<m||n>m*3+7)continue;
+  const o=out[nm(t.title)+per(t)]??={title:t.title,dept:t.dept,per:per(t),pri:t.pri,rep:false,sids:[],n:0,why:m===1?'लगभग रोज़ देते हो':`हर ${m} दिन में देते हो`};o.sids.push(s);o.n=Math.max(o.n,D.length)}
+ return Object.values(out).sort((a,b)=>b.n-a.n).slice(0,8)}
+
+export function parse(txt,F){let last=[];return txt.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean).map(line=>{
+ const out=[];let sids=[],pri=F.pri,rep=F.rep,pr=F.per,d=F.date,who=false,low=false;
+ line=line.normalize('NFD').replace(/(^|\s)(?:(हर|इस)\s+)?(हफ\u093c?्त[ेा]|महीन[ेा])(?:\s+(?:का|के|की|में|भर|तक))?(?=\s|$)/,(_,a,h,w)=>{pr=w[0]==='ह'?'w':'m';if(h==='हर')rep=true;return a});
+ for(const raw of line.trim().split(/\s+/)){const k=nm(raw);
+  const s=staff().find(s=>{const f=nm(s.name.split(/\s+/)[0]);return k===f||k===f+'को'});
+  if(s){if(!sids.includes(s.id))sids.push(s.id);who=true;continue}
+  if(is(k,'सबको','सभी')){sids=staff().map(s=>s.id);who=true;continue}
+  if(who&&(is(k,'को','और','से')||staff().some(s=>sids.includes(s.id)&&s.name.split(/\s+/).slice(1).some(z=>nm(z)===k))))continue;
+  who=false;
+  if(is(k,'कम')&&/ज़रूरी|जरूरी/.test(line.normalize('NFC'))){low=true;continue}
+  if(is(k,'ज़रूरी','अर्जेंट','urgent','jaruri','zaruri')){pri=low?'n':'h';continue}
+  if(is(k,'रोज़','रोज़ाना','daily','roz')){rep=true;continue}
+  if(is(k,'आज','aaj')){d=day(0);continue}if(is(k,'कल','kal')){d=day(1);continue}if(is(k,'परसों')){d=day(2);continue}
+  out.push(raw)}
+ if(sids.length)last=sids;else sids=last.length?last:F.sids;
+ const title=out.join(' ');
+ const dp=deptOf(title);return{title:full(title.normalize('NFC'),(dep(dp)?.name||'').normalize('NFC')),dept:dp,sids,pri,rep,per:pr,date:pr==='d'?d:day(0),due:F.due}}).filter(x=>x.title)}
+
+/* नमूना: सिर्फ देखने के लिए, सेव नहीं होता */
+export function startDemo(){store.demo=true;store.DB=blank();const D=store.DB,T=day(0);D.config.main.ownerPin='1111';D.config.main.managerPin='2222';D.config.main.staff=['राहुल','पूजा','अमित'].map((name,i)=>({id:'s'+(i+1),name,pin:`${i+3}`.repeat(4)}));
+ const g=n=>store.cfg.depts.find(d=>d.name===n)?.id||'';
+ [['पायल गिनकर रजिस्टर में चढ़ानी है','पायल',['s1'],'h',1,{}],['पार्सल पैक करके कूरियर बुक करना है','डिस्पैच',['s1','s3'],'h',0,{s3:'b'}],['दुकान की सफाई करनी है','',['s1','s2','s3'],'n',1,{s1:'f',s2:'f',s3:'f'}],['झुमकी के नए माल की फोटो खींचनी है','झुमकी',['s2'],'n',0,{s2:'f'}],['ब्लैक माला को पैक करना है','ब्लैक माला',['s2'],'n',0,{s2:'h'}],['माइक्रो पेंडल पर रेट डालना है','माइक्रो पेंडल',['s1'],'n',0,{}],['पूरे सिल्वर स्टॉक की गिनती करनी है','',['s1','s2'],'h',1,{},'w'],['ट्रे और काउंटर की सफाई करनी है','',['s3'],'n',1,{},'w'],['जो माल कम है उसकी लिस्ट बनानी है','',['s1'],'h',1,{},'m'],['पुराना माल अलग करना है','',['s2','s3'],'n',1,{},'m']].forEach(([title,d,sids,pri,rep,s,per='d'],i)=>{
+  D.tasks['t'+i]={title,dept:g(d),sids,pri,rep:!!rep,per,date:T,due:i===1?T:'',st:rep?{}:s};for(const k in s)D.logs[`t${i}_${k}_${T}`]={tid:'t'+i,sid:k,date:T,s:s[k],...(i===1?{r:'सामान खत्म'}:{})}});
+ /* पिछले दिनों के काम, ताकि सुझाव दिखें */
+ [[1,2,3],[2,4,6],[7,14]].forEach((a,i)=>a.forEach(n=>{const [title,d,sid]=[['पार्सल की आखिरी जाँच करनी है','पैकिंग','s2'],['नए माल की फोटो लेनी है','झुमकी','s3'],['सप्लायर को ऑर्डर बताना है','','s1']][i];D.tasks[`o${i}_${n}`]={title,dept:g(d),sids:[sid],pri:i?'n':'h',per:'d',rep:false,date:day(-n),due:'',st:{[sid]:'f'}}}));
+ Object.assign(D.logs[`t3_s2_${T}`],{c:'w',ft:Date.now()-9e5});D.notes.x1={to:'boss',ms:Date.now()-9e5,m:'पूजा ने पूरा किया: झुमकी के नए माल की फोटो खींचनी है',go:'ck',rd:{}};D.tasks.t1.ph=true;
+ ['s1','s2'].forEach((sid,i)=>{const ms=Date.now()-(i+1)*6e5;D.att['a'+i]={sid,date:T,k:'i',ms,t:clock(ms)}})}

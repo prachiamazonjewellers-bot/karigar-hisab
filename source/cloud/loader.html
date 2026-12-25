@@ -1,0 +1,19 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>प्राची टास्क</title><meta name="robots" content="noindex"><meta name="theme-color" content="#eef2fd"><link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
+<style>html,body{margin:0;height:100%;background:#eef1fa}p{position:fixed;inset:45% 0 auto;margin:0;text-align:center;font:600 18px system-ui,sans-serif;color:#5b6070}</style></head><body><p>खुल रहा है…</p>
+<script>
+/* app का नया रूप GitHub से। phone में रखी copy तुरंत खुलती है, नया आया हो तो पीछे से उतरकर अपने आप लग जाता है। */
+(()=>{const G=window.__SRC||'https://raw.githubusercontent.com/prachiamazonjewellers-bot/karigar-hisab/staff-app/release/',N='prachi-app',KEY='/_app';
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const get=async(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw r.status;return await r.text()}finally{clearTimeout(t)}};
+const saved=async()=>{try{const r=await (await caches.open(N)).match(KEY);return r?{v:r.headers.get('x-v'),h:await r.text()}:null}catch{return null}};
+/* पूरी और सही उतरी हो (hash मिले) तभी लेते हैं */
+const newer=async(v,ms)=>{const i=JSON.parse(await get(G+'version.json?t='+Date.now(),ms));if(i.v===v)return null;const h=await get(G+i.file,45000);if(await sha(h)!==i.sha256)throw'hash';let ok=false;try{await (await caches.open(N)).put(KEY,new Response(h,{headers:{'x-v':i.v}}));ok=true}catch{}return{v:i.v,h,ok}};
+let cur='',busy=false,at=0;
+const check=async()=>{if(busy)return;busy=true;at=Date.now();try{const n=await newer(cur,10000);
+  /* PIN वाली screen पर हो तो अभी नया लगाओ; कोई अंदर काम कर रहा हो तो अगली बार */
+  if(n?.ok&&document.querySelector('main.full')&&!document.getElementById('pin')?.value)location.reload()}catch(e){}busy=false};
+const run=(a,late)=>{cur=a.v;document.open();document.write(a.h);document.close();window.__appv=a.v;setTimeout(()=>{if(late)check();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-at>6e5)check()})},800)};
+(async()=>{const s=await saved();if(s)return run(s,true);
+ try{return run(await newer('',8000))}catch{}
+ try{run({v:'0',h:await get('/app.html',30000)},true)}catch{document.querySelector('p').innerHTML='Internet नहीं चल रहा<br><br><button onclick="location.reload()" style="font:inherit;padding:12px 24px;border:0;border-radius:24px;background:#007aff;color:#fff">फिर कोशिश करो</button>'}})()})();
+</script></body></html>
