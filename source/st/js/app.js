@@ -42,7 +42,7 @@ store.onfail=e=>toast(e?.code==='offline'?'Internet नहीं है। App �
 
 /* लॉगिन याद नहीं रखा जाता: app जब भी खुले, PIN लगेगा */
 write(ME,null);
-const enter=id=>{Object.assign(S,{sug:false,me:id,tab:'h',per:'d',open:'',pin:'',first:'',setup:'',sheet:null,F:fresh()});view.off=0;miss=0;daily()};
+const enter=id=>{Object.assign(S,{sug:false,sure:null,me:id,tab:'h',per:'d',open:'',pin:'',first:'',setup:'',sheet:null,F:fresh()});view.off=0;miss=0;daily()};
 /* एक PIN = एक ही आदमी। इसी से पैनल पहचाना जाता है। */
 const whose=p=>[...(store.cfg.ownerPin===p?['owner']:[]),...(store.cfg.managerPin===p?['manager']:[]),...staff().filter(s=>s.pin===p).map(s=>s.id)];
 const taken=(p,me)=>whose(p).some(x=>x!==me);
@@ -166,7 +166,7 @@ const A={
  flip(){A.mode({k:document.documentElement.classList.contains('dark')?'light':'dark'})},mode(d){try{d.k?localStorage.setItem('prachi-mode',d.k):localStorage.removeItem('prachi-mode')}catch{}__mode()},
  punch(){const s=S.me,l=L.punches(s).at(-1),i=l?.k==='i',ms=Date.now(),id=uid();if(l?.k==='o')return toast('आज की हाज़िरी लग चुकी है');store.put('att',id,{sid:s,date:day(0),k:i?'o':'i',ms,t:L.clock(ms)});toast((i?'OUT लग गया ':'IN लग गया ')+L.clock(ms),()=>store.del('att',id))},
  /* एक टच: पूरा या वापस। फोटो ज़रूरी हो तो फोटो वाला पेज खुलता है। */
- tk(d){const T=L.T(d.t),l=store.DB.logs[L.lid(d.t,d.s)]||{},k=L.st({...T,id:d.t},d.s);if(k==='f'){if(doer(d.s)&&l.c==='y')return toast('ये काम पास हो चुका है');undoable('टिक हटा दिया',()=>finish(d.t,d.s,'n'));return}if(doer(d.s)&&T.ph&&!l.z){S.sheet={k:'ask',t:d.t,s:d.s};return}A.set({...d,k:'f'})},
+ tk(d){const T=L.T(d.t),l=store.DB.logs[L.lid(d.t,d.s)]||{},k=L.st({...T,id:d.t},d.s);if(k==='f'){if(doer(d.s)&&l.c==='y')return toast('ये काम पास हो चुका है');undoable('वापस बाकी काम में आ गया',()=>finish(d.t,d.s,'n'));return}if(doer(d.s)&&T.ph&&!l.z){S.sheet={k:'ask',t:d.t,s:d.s};return}A.set({...d,k:'f'})},
  /* सुझाव: एक टच में दे दो */
  sgo(){S.sug=!S.sug},
  /* + : कैमरा → फोटो → माइक अपने आप → फोटो के नीचे काम */
@@ -187,7 +187,9 @@ const A={
  hm(d){S.hm=Math.min(0,S.hm+ +d.n);month()},hs(d){S.hs=d.id},fph(){S.F.ph=!S.F.ph},eph(){store.put('tasks',S.sheet.t,{ph:!task().ph})},
  async bksave(){try{if(cloud&&!store.demo)await cloud.older('all');await S.dl.save({filename:`prachi-staff-backup-${day(0)}.json`,data:packed()});store.cfg.bk=day(0);store.save();toast('Backup save हो गया')}catch{toast('Save नहीं हुआ, "कॉपी करो" से ले लो')}draw()},
  async bkcopy(){if(cloud&&!store.demo)await cloud.older('all').catch(()=>{});if(await copy(packed(),'Backup कॉपी हो गया, WhatsApp पर खुद को भेज दो')){store.cfg.bk=day(0);store.save();draw()}},
- set(d){if(d.k==='f'&&doer(d.s)&&L.T(d.t).ph&&!store.DB.logs[L.lid(d.t,d.s)]?.z)return toast('पहले नीचे "काम के बाद" की फोटो डालो');if(d.k==='f'||!S.sheet)S.sheet=null;undoable(d.k==='f'?'शाबाश! काम पूरा':L.ST[d.k][0]+' लिख दिया',()=>finish(d.t,d.s,d.k));navigator.vibrate?.(30)},
+ /* जिसे काम करना है उससे एक बार पूछते हैं, ताकि गलती से दब गया तो काम पूरा न लग जाए */
+ sureno(){S.sure=null},sureyes(){const x=S.sure;S.sure=null;if(x)A.set({...x,k:'f',ok:1})},
+ set(d){if(d.k==='f'&&doer(d.s)&&L.T(d.t).ph&&!store.DB.logs[L.lid(d.t,d.s)]?.z)return toast('पहले नीचे "काम के बाद" की फोटो डालो');if(d.k==='f'&&doer(d.s)&&!d.ok){if(L.st({...L.T(d.t),id:d.t},d.s)!=='f'){$('toast').hidden=true;S.sure={t:d.t,s:d.s}}return}if(d.k==='f'||!S.sheet)S.sheet=null;undoable(d.k==='f'?'शाबाश! काम पूरा':L.ST[d.k][0]+' लिख दिया',()=>finish(d.t,d.s,d.k));navigator.vibrate?.(30)},
  say(d){const u=new SpeechSynthesisUtterance(L.T(d.t).title);u.lang='hi-IN';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)},
  compose(){if(S.sheet?.k==='snap'){camOff();S.sn=null;S.sheet=null}if(!crew().length){if(S.me==='owner')S.sheet={k:'person',id:''};else toast('पहले ओनर पैनल से टीम जोड़ो');return}A.close();const p=S.tab==='p',o=p&&man(S.open);
   /* चुने हुए काम न खोएँ: इसी page पर दोबारा दबाया तो ऊपर लौटो */
@@ -226,7 +228,7 @@ const TOP=new Set(['fdep','tab','openp','per','out','mdin','mdup','demo','skip',
 let swiped=false;
 document.addEventListener('click',e=>{if(swiped){swiped=false;e.preventDefault();return}if(e.target===$('veil')){A.close();return draw()}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,me=S.me;if(a==='mic')return;A[a](b.dataset);TOP.has(a)||me!==S.me?go():draw();if(a==='ai')$('ait')?.focus();if(a==='eon'){const f=(S.sheet?$('dlg'):$('root')).querySelector(`[data-et="${b.dataset.l}"][data-i="${b.dataset.i}"]`);f?.focus();f?.setSelectionRange(f.value.length,f.value.length)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){A.close();draw()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sure){S.sure=null;return draw()}if(e.key==='Escape'&&S.sheet){A.close();draw()}
  if(e.key==='Enter'&&'et'in e.target.dataset){e.preventDefault();e.target.blur();A.eok({l:e.target.dataset.et,i:e.target.dataset.i});draw()}});
 
 /* माइक: कीबोर्ड वाले माइक जैसा। दबाकर रखो तो सुनता है, छोड़ते ही बंद। बटन और पेज अपनी जगह रहते हैं। */
@@ -268,7 +270,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.et==='box')
 async function addPic(f,k,tid,sid,id,now){let url;try{url=await shrink(f)}catch{return toast('ये फोटो नहीं खुली, दूसरी डालो')}
  try{await savePic(id,url,now)}catch{return toast('फोटो सेव नहीं हुई, फ़ोन में जगह देखो')}
  const T=L.T(tid);if(!T)return;const key=L.lid(tid,sid),add=()=>store.put('logs',key,{tid,sid,date:L.date(),s:L.st({...T,id:tid},sid),[k]:{id,t:now}});
- if(k==='z'){undoable('फोटो लग गई, काम पूरा',()=>{finish(tid,sid,'f');add()});if(S.sheet?.k==='ask')S.sheet=null}else{add();toast('पहले की फोटो लग गई')}draw()}
+ if(k==='z'&&doer(sid)){add();toast('फोटो सेव हो गई');if(L.st({...T,id:tid},sid)!=='f')S.sure={t:tid,s:sid}}else if(k==='z'){undoable('फोटो लग गई, काम पूरा',()=>{finish(tid,sid,'f');add()});if(S.sheet?.k==='ask')S.sheet=null}else{add();toast('पहले की फोटो लग गई')}draw()}
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f,v=i=>$(i)?.value.trim()||'',c=store.cfg,d=S.md.at(-1)||'';
  if(f==='gk')return aiOn(v('gk'));
  if(f==='add')send();if(f==='think')return think();if(f==='nredo'&&v(f))A.redogo({v:v(f)});if(f==='bktext'&&v(f)){restore(v(f));$(f)&&($(f).value='')}
