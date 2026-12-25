@@ -121,3 +121,4 @@ html,body{overscroll-behavior:none}dialog,.dw{overscroll-behavior:contain}
 html body .dw .ln{min-height:54px;padding:5px 0}.dw .dwl{margin-top:8px}.dw .ini{width:36px;height:36px}.dw .ini svg{width:21px;height:21px}.dw .bdg{position:static;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff3b30;color:#fff;font-size:12px;font-weight:700;font-style:normal;display:grid;place-items:center;margin-right:6px}.dw .ln.here b{color:var(--ac)}.dw .dwl .ln:last-child{border-bottom:0}
 /* सुझाव: दिए हुए काम से अलग दिखे */
 html:root body .sug{margin-top:14px;background:#e9f2ff;border:1px dashed rgba(0,122,255,.38);box-shadow:none}html.dark:root body .sug{background:#1a2640}.adn,.aup{display:inline-block;transform:rotate(90deg)}.aup{transform:rotate(-90deg)}
+html body .nch.who{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 10px}html body .nch.who .ch{min-height:38px;padding:0 13px;border-radius:19px;font-size:14.5px;white-space:nowrap}
