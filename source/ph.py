@@ -1,0 +1,4 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch();g=b.new_page(viewport={'width':360,'height':740});g.set_default_timeout(4000);er=[];g.on('pageerror',lambda e:er.append(str(e)));g.route('**/fonts.googleapis.com/**',lambda r:r.abort());g.goto('file:///home/claude/prachi-staff-task.html');g.wait_for_timeout(500);g.click('[data-a=demo]');g.keyboard.type('3333');g.wait_for_timeout(400)
+    R=lambda s:g.inner_text(s).replace('\n','|');l=g.locator('main .ln',has_text='पार्सल');l.locator('.tbx').click();g.wait_for_timeout(300);print('फोटो ज़रूरी:',R('#dc')[:150]);g.set_input_files('#dc [data-photo=z]','/tmp/b.jpg');g.wait_for_timeout(900);print(R('#toast'),'|',R('main')[:260],g.locator('#dc .sheet').count());l.locator('.tbx').click();g.wait_for_timeout(300);print('फिर दबाया:',R('#toast'),er)
