@@ -18,10 +18,10 @@ function kidsOf(a,b){const A=[...a.childNodes],B=[...b.childNodes];B.forEach((n,
 /* जो नहीं बदला उसे छूते भी नहीं; सिर्फ लिखने वाले खाने सही रखते हैं */
 function paint(el,html){if(el._h===html){for(const i of el.querySelectorAll('[data-ctl]')){const v=i.getAttribute('value')||'';if(i.value!==v)i.value=v}return}el._h=html;if(el.id==='send')$('root')._h='';const t=document.createElement('template');t.innerHTML=html;kidsOf(el,t.content)}
 /* नोटिफिकेशन: to = 'boss' (ओनर और मैनेजर) या टीम की id */
-const note=(to,m,g,t)=>{store.put('notes',uid(),{to,m,go:g,ms:Date.now(),rd:{},by:S.me});if(cloud&&!store.demo&&cloud.push.ready){Q.push([to,t||'प्राची टास्क',m]);clearTimeout(qt);qt=setTimeout(fire,3700)}};
-/* phone वाला notification 4-5 second रुककर जाता है, ताकि "वापस लो" दबाया तो न जाए */
-let Q=[],qt;const fire=()=>{const X=Q;Q=[];clearTimeout(qt);for(const x of X)cloud.push.send(...x).catch(e=>console.warn('push',e?.code||e))};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&Q.length)fire()});
+const note=(to,m,g,t)=>{store.put('notes',uid(),{to,m,go:g,ms:Date.now(),rd:{},by:S.me});if(cloud&&!store.demo&&cloud.push.ready){const x=[to,t||'प्राची टास्क',m,uid()];Q.push(x);went.push(x);clearTimeout(qt);qt=setTimeout(fire,30)}};
+/* phone वाला notification उसी पल जाता है */
+let Q=[],went=[],qt;const fire=()=>{const X=Q;Q=[];clearTimeout(qt);for(const x of X)cloud.push.send(...x).catch(e=>console.warn('push',e?.code||e))};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Q.length)fire()}else cloud?.push.warm?.()});
 const told=D=>{if(!on('ng'))return;const by={};for(const x of D)for(const s of x.sids)(by[s]??=[]).push(x);for(const s in by)note(s,by[s].length>1?`${by[s].length} नए काम मिले`:'नया काम: '+by[s][0].title,'h')};
 /* टिक लगाना: टीम पूरा करे तो जाँच में जाता है और ओनर को खबर */
 const boss=s=>s==='manager'?'owner':'boss';
@@ -38,12 +38,14 @@ const go=()=>{draw();scrollTo(0,0);document.querySelector('.tabs [aria-pressed=t
 
 let undoFn=null,tm;
 function toast(m,undo){undoFn=undo||null;$('toast').innerHTML=`<span class="gx">${esc(m)}</span>${undo?'<button class="s" data-a="undo">वापस लो</button>':'<span></span>'}`;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>{$('toast').hidden=true},undo?3500:1800)}
-const undoable=(m,fn)=>toast(m,store.tx(fn));
+const undoable=(m,fn)=>{went=[];const u=store.tx(fn),W=went;toast(m,()=>{u();calledOff(W)})};
+/* notification तुरंत जाती है। "वापस लो" दबाया तो उसी की जगह "वापस ले लिया" दिखता है। */
+const calledOff=W=>{if(!cloud||store.demo||!cloud.push.ready)return;for(const [to,t,m,g] of W)cloud.push.send(to,t,'वापस ले लिया: '+m,g).catch(()=>{})};
 store.onfail=e=>toast(e?.code==='offline'?'Internet नहीं है। App बंद मत करना, internet आते ही चला जाएगा':cloud?'सेव नहीं हुआ। Internet देखो और फिर करो':'सेव नहीं हुआ। फ़ोन में जगह देखो, या app को Chrome में खोलो');
 
 /* लॉगिन याद नहीं रखा जाता: app जब भी खुले, PIN लगेगा */
 write(ME,null);
-const enter=id=>{Object.assign(S,{sug:false,sure:null,me:id,tab:'h',per:'d',open:'',pin:'',first:'',setup:'',sheet:null,F:fresh()});view.off=0;miss=0;daily()};
+const enter=id=>{Object.assign(S,{sug:false,dn:false,sure:null,me:id,tab:'h',per:'d',open:'',pin:'',first:'',setup:'',sheet:null,F:fresh()});view.off=0;miss=0;daily()};
 /* एक PIN = एक ही आदमी। इसी से पैनल पहचाना जाता है। */
 const whose=p=>[...(store.cfg.ownerPin===p?['owner']:[]),...(store.cfg.managerPin===p?['manager']:[]),...staff().filter(s=>s.pin===p).map(s=>s.id)];
 const taken=(p,me)=>whose(p).some(x=>x!==me);
@@ -157,7 +159,7 @@ const A={
   S.sheet=null;S.T='';S.tab='p';view.off=0;S.per=D[0].per;const w=[...new Set(D.flatMap(x=>x.sids))];S.open=w.length===1?w[0]:''},
  eon(d){const x=lof(d.l)[d.i];if(x){x.e=1;x.z=1;S.edit=1}},eok(d){const x=lof(d.l)[d.i];if(!x)return;x.z=1;settle(d.l,x);if(!x.title){if(d.l==='box')unbox([x.id]);else S.F.cart.splice(+d.i,1)}else if(d.l==='box')store.save()},
  unpunch(d){const a=L.punches(d.id).at(-1);if(a)undoable((a.k==='i'?'IN':'OUT')+' हटा दिया',()=>store.del('att',a.id))},
- undo(){Q=[];if(S.sheet?.k!=='ai')S.sheet=null;undoFn?.();undoFn=null;$('toast').hidden=true},close(){if(S.mic)AI.dic?.stop().catch(()=>{});if(S.sheet?.k==='own'&&(S.ow?.title.trim()||S.ow?.a||S.ow?.z))return saveOwn('n');if(S.sheet?.k==='snap'){camOff();if(S.sn.items.some(x=>x.title.trim()))return snapGo(true);S.sn=null}S.sheet=null},
+ undo(){if(S.sheet?.k!=='ai')S.sheet=null;undoFn?.();undoFn=null;$('toast').hidden=true},close(){if(S.mic)AI.dic?.stop().catch(()=>{});if(S.sheet?.k==='own'&&(S.ow?.title.trim()||S.ow?.a||S.ow?.z))return saveOwn('n');if(S.sheet?.k==='snap'){camOff();if(S.sn.items.some(x=>x.title.trim()))return snapGo(true);S.sn=null}S.sheet=null},
  tri(){const was=S.sheet?.k==='tri';A.close();if(!was){S.sheet={k:'tri'};look()}},
  /* पहले बाकी काम भेज देता है, फिर नया रूप लगाकर app दोबारा खोलता है। PIN फिर से डालना होता है। */
  async update(){if(S.F.cart.length)return toast('पहले चुने हुए काम दे दो, फिर अपडेट करो');const r=await fetchNew();if(r==='same')toast('App पहले से सबसे नई है');if(r==='net')toast('अपडेट नहीं आया। Internet देखकर फिर दबाओ');if(r==='done'){if(cloud?.role)await Promise.race([cloud.idle(),new Promise(k=>setTimeout(k,5000))]).catch(()=>{});location.reload();return}draw()},demo(){undoFn=null;L.startDemo();S.first=S.pin=''},skip(){if(cloud&&!store.demo)return void online(()=>cloud.create(store.cfg.ownerPin));S.base='owner';enter('owner')},connect(){connect()},
@@ -169,7 +171,7 @@ const A={
  /* एक टच: पूरा या वापस। फोटो ज़रूरी हो तो फोटो वाला पेज खुलता है। */
  tk(d){const T=L.T(d.t),l=store.DB.logs[L.lid(d.t,d.s)]||{},k=L.st({...T,id:d.t},d.s);if(k==='f'){if(doer(d.s)&&l.c==='y')return toast('ये काम पास हो चुका है');undoable('वापस बाकी काम में आ गया',()=>finish(d.t,d.s,'n'));return}if(doer(d.s)&&T.ph&&!l.z){S.sheet={k:'ask',t:d.t,s:d.s};return}A.set({...d,k:'f'})},
  /* सुझाव: एक टच में दे दो */
- sgo(){S.sug=!S.sug},
+ dno(){S.dn=!S.dn},sgo(){S.sug=!S.sug},
  /* + : कैमरा → फोटो → माइक अपने आप → फोटो के नीचे काम */
  snap(){if(!crew().length)return A.compose();if(S.sheet?.k==='snap'){camOff();S.sheet=null;S.sn=null;return}A.close();const o=S.tab==='p'&&man(S.open)?[S.open]:[];S.sn={step:'cam',items:[{title:'',dept:'',sids:o}]};S.sheet={k:'snap'};camOn()},
  snap2(){S.sn.step='cam';camOn()},shot(){const v=$('vw');if(!v?.videoWidth)return toast('एक पल रुको, कैमरा खुल रहा है');const k=Math.min(1,800/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);snapPic(c.toDataURL('image/jpeg',.6))},

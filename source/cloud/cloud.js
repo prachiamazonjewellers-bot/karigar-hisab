@@ -88,6 +88,9 @@ async function oauth(){if(acc&&acc.x>Date.now())return acc.t;const now=Math.floo
  const s=b64(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',k,new TextEncoder().encode(h)));
  const r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion='+h+'.'+s});if(!r.ok)throw{code:'oauth '+r.status};const j=await r.json();acc={t:j.access_token,x:Date.now()+45*6e4};return acc.t}
 async function shoot(token,t,b,g){const r=await fetch(`https://fcm.googleapis.com/v1/projects/${app.options.projectId}/messages:send`,{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+await oauth(),'Content-Type':'application/json'},body:JSON.stringify({message:{token,data:{t,b:b.slice(0,300),g},android:{priority:'HIGH',ttl:'86400s',notification:{title:t,body:b.slice(0,300),channel_id:'kaam',tag:g,icon:'ic_note',color:'#007AFF'}}}})});return r.ok?'ok':r.status}
+/* किसके phone का क्या पता: 5 मिनट याद रखते हैं, ताकि भेजते समय पूछना न पड़े */
+const book=new Map();
+async function phones(to){const h=book.get(to);if(h&&Date.now()-h.at<3e5)return h.T;const q=to==='boss'?where('role','==','boss'):where('sid','==',to),T=(await getDocs(query(collection(fs,'push'),q))).docs.map(d=>[d.data().token,d.ref]);if(T.length)book.set(to,{at:Date.now(),T});return T}
 const setState=s=>{if(state!==s){state=s;ping()}};
 /* पता नई app खुद देती है (link में &n=)। Chrome वाला पुराना रास्ता बंद: वहाँ से आए notification को Chrome spam बताता है। */
 let nat='',nok=true;
@@ -95,13 +98,14 @@ function readNat(){const h=location.hash,n=/[#&]n=([\w:.%-]{60,})/.exec(h)?.[1];
 async function register(){const w=me;if(!w||!nat)return;myTok=nat;await setDoc(doc(fs,'push',(await sha(nat)).slice(0,40)),{token:nat,sid:w.sid,role:w.role==='team'?'team':'boss',ms:Date.now()});if(me===w)setState(nok?'on':'block')}
 /* Chrome वाला पुराना रास्ता बंद करना, ताकि दो बार न आए */
 async function dropWeb(){try{const g=await navigator.serviceWorker?.getRegistration('/');if(!g)return;await (await g.pushManager?.getSubscription())?.unsubscribe();await g.unregister()}catch{}}
-async function pushInit(){const w=me;cfgPush=null;acc=null;state='';readNat();try{const d=(await getDoc(doc(fs,'config','push'))).data();if(!d?.key||me!==w)return;cfgPush=d;if(!nat)setState('no');else await register();dropWeb();if(w.role!=='team')oauth().catch(()=>{})}catch(e){console.warn('push',e?.code||e)}}
+async function pushInit(){const w=me;cfgPush=null;acc=null;state='';book.clear();readNat();try{const d=(await getDoc(doc(fs,'config','push'))).data();if(!d?.key||me!==w)return;cfgPush=d;if(!nat)setState('no');else await register();dropWeb();oauth().catch(()=>{});if(w.role==='team')phones('boss').catch(()=>{})}catch(e){console.warn('push',e?.code||e)}}
 
 export const cloud={
  push:{get state(){return state},get ready(){return !!cfgPush},
   /* to = मेंबर की id, 'boss' (ओनर+मैनेजर) या 'me' (जाँच) */
-  async send(to,t,b){if(!cfgPush||!me)return 0;const q=to==='me'?null:to==='boss'?where('role','==','boss'):where('sid','==',to);
-   const D=q?(await getDocs(query(collection(fs,'push'),q))).docs:[],T=q?D.map(d=>[d.data().token,d.ref]):[[myTok]];const R=await Promise.all(T.filter(([k])=>k&&!(q&&k===myTok)).map(async([k,ref])=>{const r=await shoot(k,t,b,q?uidOf():'test');if(r==='ok')return 1;if(r===404&&ref&&me?.role!=='team')deleteDoc(ref).catch(()=>{});else console.warn('push',r);return 0}));return R.reduce((a,b)=>a+b,0)},
+  async send(to,t,b,g){if(!cfgPush||!me)return 0;let T=to==='me'?[[myTok]]:await phones(to);const go=T=>Promise.all(T.filter(([k])=>k&&!(to!=='me'&&k===myTok)).map(async([k,ref])=>{const r=await shoot(k,t,b,to==='me'?'test':g||uidOf());if(r==='ok')return 1;if(r===404){book.delete(to);if(ref&&me?.role!=='team')deleteDoc(ref).catch(()=>{})}else console.warn('push',r);return 0}));
+   let n=(await go(T)).reduce((a,b)=>a+b,0);/* पुराना पता निकला: नया लाकर एक बार और */if(!n&&to!=='me'&&T.length&&!book.has(to))n=(await go((await phones(to)).filter(x=>!T.some(y=>y[0]===x[0])))).reduce((a,b)=>a+b,0);return n},
+  warm(){if(cfgPush)oauth().catch(()=>{})},
   /* जिनके phone का पता है */
   async who(){return new Set((await getDocs(collection(fs,'push'))).docs.map(d=>d.data().sid))}},
  /* 'new' = पहली बार, 'ready' = PIN डालो, 'nokey' = पूरा link चाहिए, 'badkey' = link गलत */

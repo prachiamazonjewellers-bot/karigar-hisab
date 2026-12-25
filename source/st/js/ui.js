@@ -114,7 +114,8 @@ const nav=()=>{const boss=role()!=='team',add=S.tab==='add',t=(k,l,a,o,c='')=>{c
 /* ---------- एक टीम के काम: ज़रूरी, फिर कम ज़रूरी ---------- */
 /* ऊपर बाकी काम (ज़रूरी पहले), नीचे हो गए काम: गलती से टिक लगी हो तो यहीं दिख जाए और वापस हो सके */
 const left=(id,p)=>list(id,p).filter(t=>st(t,id)!=='f');
-const doneBox=(id,A)=>A.length?`<h3>हो गए काम (${A.length})</h3><div class="lst dnl">${A.map(x=>work(x,id)).join('')}</div>`:'';
+/* बंद रहता है: दबाओ तो खुले, दोबारा दबाओ तो बंद */
+const doneBox=(id,A)=>A.length?`<div class="lst dnl" style="margin-top:16px"><button class="ln" data-a="dno" aria-expanded="${!!S.dn}"><b class="gx">हो गए काम</b><span class="mu">${A.length}</span><span class="go1 ${S.dn?'aup':'adn'}" aria-hidden="true">›</span></button>${S.dn?A.map(x=>work(x,id)).join(''):''}</div>`:'';
 function twoBoxes(id){const L0=list(id,S.per),A=left(id,S.per),D=L0.filter(t=>st(t,id)==='f').sort((a,b)=>(log(b,id).ft||0)-(log(a,id).ft||0));if(!L0.length)return '<p class="card c mu" style="padding:34px 16px;margin-top:20px">कोई काम नहीं</p>';
  return `<h3>बाकी काम${A.length?` (${A.length})`:''}</h3><div class="lst">${[...A].sort((a,b)=>(b.pri==='h')-(a.pri==='h')).map(x=>work(x,id)).join('')||'<p class="none">सब काम हो गए</p>'}</div>${doneBox(id,D)}`}
 /* "पक्का हो गया?" वाला छोटा डिब्बा */
