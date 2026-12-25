@@ -114,6 +114,9 @@ html.pd .veil{background:#0009}
 .app:active{transform:scale(.96)}
 .app em{position:absolute;top:-5px;right:-3px;width:23px;height:23px;border-radius:50%;display:none;place-items:center;background:#16803c;color:#fff;box-shadow:0 2px 6px #0003}
 .app em svg{position:static;width:15px;height:15px;color:#fff;fill:none;stroke-width:2.6}
+.app.no em{display:grid;background:#d02b20}.app.no span{opacity:.62}.app.no>svg{display:none}
+.sheet .mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.sheet .mt{padding:16px 6px;background:#fff}html.pd .sheet .mt{background:#232838}.mt.now{outline:3px solid var(--t);outline-offset:-1px}
+.sheet.in{animation:su .16s ease-out}@keyframes su{from{transform:translateY(100%)}}@media (prefers-reduced-motion:reduce){.sheet.in{animation:none}}
 .app.ok em{display:grid}.app.ok span{opacity:.62}.app.ok>svg{display:none}
 .app svg{position:absolute;top:4px;right:5px;width:13px;height:13px;color:var(--ac);fill:currentColor}
 .app:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
@@ -138,7 +141,8 @@ body.split{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-ins
 .split main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 .split main>*{flex:none}
 .split #todo{flex:1;min-height:0}
-.split #dn{height:max(124px,23dvh)}
+.split #dn{height:37dvh;display:flex;flex-direction:column;min-height:0}
+.split #bl{flex:1;min-height:0;padding-top:8px}
 .split .zone{overflow-y:auto;overscroll-behavior:contain;margin:0 -14px;padding:7px 14px 10px;scrollbar-width:none}
 .split .zone::-webkit-scrollbar{display:none}
 .split .zone .apps{margin-top:0}
@@ -185,6 +189,15 @@ html.pd .drawer.side{background:#141722;border-left-color:#ffffff1f}
 .pick button{min-height:42px;padding:8px 15px;border-radius:21px;border:1px solid var(--bd);background:var(--card);font-size:15px}
 .pick button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .add{display:flex;gap:8px}.add button{flex:none;width:46px;display:grid;place-items:center;border-radius:14px;background:var(--ac);color:#fff}
+.app.sel{background:linear-gradient(180deg,#3d9bff,#007aff)!important;border-color:transparent;color:#fff}.app.sel svg{color:#fff}
+.sep.buy{color:var(--ac);height:30px;flex:none}.sep.buy span{white-space:nowrap}.sep.buy b{overflow:hidden;text-overflow:ellipsis;max-width:60vw}.sep.buy span{min-width:0;font-weight:600}.sep.buy b{color:var(--tx);font-size:17px;margin-right:4px}
+#dn .add{flex:none;margin-top:6px}#dn .add input{flex:1;min-width:0;background:rgba(255,255,255,.85);border:1.5px solid #fff;border-radius:14px;padding:11px 14px;box-shadow:0 4px 14px #283c8c14}#dn .add input:focus{border-color:var(--ac)}html.pd #dn .add input{background:#232838;border-color:#ffffff26}
+.bi{display:flex;align-items:center;gap:4px;margin-bottom:7px;border-radius:16px;border:1px solid #fff;background:rgba(255,255,255,.72)}html.pd .bi{background:#1f2433;border-color:#ffffff1f}
+.tk{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 4px 8px 12px;text-align:left}.tk span{min-width:0;overflow-wrap:anywhere;font-weight:500}
+.tk i{flex:none;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;border:2px solid #9aa3b5;color:#fff}.tk i svg{width:16px;height:16px;stroke-width:2.6}
+.got i{background:#16803c;border-color:#16803c}.got span{text-decoration:line-through;color:var(--mu)}.bi .ib{color:var(--mu);flex:none;width:44px;height:44px}
+/* keyboard open inside the installed app: only the list being written stays on the screen */
+@media (max-height:469px){body.typing header,body.typing #bn,body.typing main>.srch,body.typing main>.tabs,body.typing main>.go,body.typing main>.rn,body.typing #todo{display:none}body.typing main{padding-bottom:12px}}
 body.split{background-attachment:scroll}
 .split header,.split #bn{-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (prefers-reduced-motion:reduce){.side.in{animation:none}}
@@ -202,7 +215,7 @@ html.pd #lg{background:#0b0d14}html.pd #lg form{background:#1a1e2a;border-color:
 <nav id="bn" aria-label="नीचे का मेन्यू"></nav>
 <div id="ov"></div>
 <script>
-const P={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pin:'<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',home:'<path d="M4 11l8-7 8 7v9H5z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',chev:'<path d="m9 6 6 6-6 6"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',star:'<path d="m12 4 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8Z"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',box:'<path d="M3 8l9-4 9 4-9 4zM3 8v8l9 4 9-4V8M12 12v8"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',ua:'<path d="m6 15 6-6 6 6"/>',da:'<path d="m6 9 6 6 6-6"/>',hist:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2"/>',print:'<path d="M7 9V4h10v5M7 17H5v-6h14v6h-2M7 14h10v6H7z"/>',next:'<path d="M5 5l7 7-7 7M13 5l7 7-7 7"/>',grid:'<rect x="4" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.800"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>',sync:'<path d="M20 11a8 8 0 0 0-14.500-3.500L4 9M4 5v4h4M4 13a8 8 0 0 0 14.500 3.500L20 15M20 19v-4h-4"/>',moon:'<path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/>',out:'<path d="M14 4H6v16h8M11 12h10M17 8l4 4-4 4"/>',ph:'<path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3Z"/>',rs:'<path d="M7 5h10M7 9h10M7 5h3a4 4 0 0 1 0 8H7l7 7"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>'};
+const P={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pin:'<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',home:'<path d="M4 11l8-7 8 7v9H5z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',chev:'<path d="m9 6 6 6-6 6"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',star:'<path d="m12 4 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8Z"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',box:'<path d="M3 8l9-4 9 4-9 4zM3 8v8l9 4 9-4V8M12 12v8"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',ua:'<path d="m6 15 6-6 6 6"/>',da:'<path d="m6 9 6 6 6-6"/>',hist:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2"/>',print:'<path d="M7 9V4h10v5M7 17H5v-6h14v6h-2M7 14h10v6H7z"/>',next:'<path d="M5 5l7 7-7 7M13 5l7 7-7 7"/>',go:'<circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h6.500"/>',book:'<rect x="5" y="3" width="14" height="18" rx="2.500"/><circle cx="12" cy="10" r="2.500"/><path d="M8 17a4 4 0 0 1 8 0"/>',grid:'<rect x="4" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.800"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>',sync:'<path d="M20 11a8 8 0 0 0-14.500-3.500L4 9M4 5v4h4M4 13a8 8 0 0 0 14.500 3.500L20 15M20 19v-4h-4"/>',moon:'<path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/>',out:'<path d="M14 4H6v16h8M11 12h10M17 8l4 4-4 4"/>',ph:'<path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3Z"/>',rs:'<path d="M7 5h10M7 9h10M7 5h3a4 4 0 0 1 0 8H7l7 7"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>'};
 const ic=n=>'<svg viewBox="0 0 24 24">'+P[n]+'</svg>';
 const CATS=[['micro','माइक्रो'],['bichiya','बिछिया'],['chalu','चालू आइटम'],['mangal','मंगलसूत्र'],['silver','अदर सिल्वर']];
 /* First list of parties: from seed.js. The public site leaves that file out and starts empty; the list comes in by backup. */
@@ -250,13 +263,13 @@ function row(p,mode){
  const sub=a.filter(Boolean).join(' · ');
  return `<div class="row" data-a="open" data-id="${p.id}"><div class="nm"><b>${esc(p.n)}</b>${sub?'<small>'+esc(sub)+'</small>':''}</div>${p.fv?'<span class="ac">'+ic('star')+'</span>':''}<span class="mu">${ic('chev')}</span></div>`;
 }
-const app=p=>`<button class="app${p.st=='d'?' ok':''}" data-a="${S.view=='done'?'open':'tap'}" data-id="${p.id}"><span>${S.view=='route'&&RN[p.id]?'<b>'+RN[p.id]+'</b>':''}${esc(p.n)}</span>${p.fv?ic('star'):''}<em role="img" aria-label="हो गया">${ic('check')}</em></button>`;
+const app=p=>`<button class="app${S.view=='info'?'':p.st=='d'?' ok':p.st=='n'?' no':p.id==U.sel&&S.view!='later'?' sel':''}" data-a="${S.view=='info'?'open':S.view=='done'||S.view=='later'||p.st!='p'?'opt':'sel'}" data-id="${p.id}"><span>${S.view=='route'&&RN[p.id]?'<b>'+RN[p.id]+'</b>':''}${esc(p.n)}</span>${p.fv?ic('star'):''}${S.view=='info'?'':p.st=='n'?`<em role="img" aria-label="नहीं हुआ">${ic('x')}</em>`:`<em role="img" aria-label="हो गया">${ic('check')}</em>`}</button>`;
 const grid=l=>'<div class="apps">'+l.map(app).join('')+'</div>';
 function summary(){
  const d=S.p.filter(x=>x.st=='d'),l=S.p.filter(x=>x.st=='l'),r=S.p.filter(x=>x.st=='p');
  let t='राजकोट खरीदी – '+fmt(curDate())+'\n\nहो गया ('+d.length+'):\n';
  d.forEach((x,i)=>{t+=(i+1)+'. '+x.n+(x.loc?' ('+x.loc+')':'')+(num(x.amt)?' – '+rs(num(x.amt)):'')+(x.note?' – '+x.note.replace(/\n/g,' '):'')+(x.pc.st?' – '+PCL[x.pc.st]+(x.pc.tr?' '+x.pc.tr:'')+(x.pc.lr?' LR '+x.pc.lr:''):'')+'\n'});
- return t+'\nबाद में ('+l.length+'): '+(l.map(x=>x.n).join(', ')||'–')+'\n\nबाकी ('+r.length+'): '+(r.map(x=>x.n).join(', ')||'–')+(S.p.some(hasM)?'\n\nकुल खरीदी: '+rs(sum(x=>num(x.amt)))+'\nदिया: '+rs(sum(x=>num(x.paid)))+'\nबाकी देना: '+rs(sum(x=>Math.max(0,bal(x)))):'');
+ return t+'\nबाद में ('+l.length+'): '+(l.map(x=>x.n).join(', ')||'–')+(S.p.some(x=>x.st=='n')?'\n\nनहीं हुआ ('+cntSt('n')+'): '+S.p.filter(x=>x.st=='n').map(x=>x.n).join(', '):'')+'\n\nबाकी ('+r.length+'): '+(r.map(x=>x.n).join(', ')||'–')+(S.p.some(hasM)?'\n\nकुल खरीदी: '+rs(sum(x=>num(x.amt)))+'\nदिया: '+rs(sum(x=>num(x.paid)))+'\nबाकी देना: '+rs(sum(x=>Math.max(0,bal(x)))):'');
 }
 /* Full record of the trip, kept in history before the parties are cleared. */
 function archive(){
@@ -270,17 +283,25 @@ function moneyView(){
 }
 const phBtns=p=>{const t=tel(p.ph);return t?`<a class="btn" href="tel:+${t}">${ic('ph')}कॉल</a><a class="btn" href="https://wa.me/${t}" target="_blank" rel="noopener">${ic('send')}WhatsApp</a>`:p.ph?'<span class="ac">नंबर 10 अंक का डालो</span>':''};
 function backup(){return JSON.stringify({...S,p:S.p.map(x=>({...x,img:''}))})}
-const sepLine=(n,t)=>`<div class="sep" role="separator"><span>${ic('check')}हो गया ${n}${t?' · आज कुल '+t:''}</span></div>`;
-function boxes(list,q){
- const todo=list.filter(x=>x.st=='p'),dn=list.filter(x=>x.st=='d'),n=S.p.filter(x=>x.st=='d'&&x.dt==curDate()).length;
- if(q)return list.length?(todo.length?grid(todo):'')+(dn.length?sepLine(dn.length)+grid(dn):''):'<div class="empty">कुछ नहीं मिला</div>';
- return '<div class="zone" id="todo">'+(todo.length?grid(todo):'<div class="empty" style="padding:22px 0">'+(dn.length?'इस लिस्ट में सब हो गया ✓':(S.p.length?'यहाँ अभी कोई पार्टी नहीं है':'अभी कोई पार्टी नहीं है।<br>पुरानी लिस्ट लानी हो तो मेन्यू → “बैकअप / PIN” में रिस्टोर करो।'))+'</div>')+'</div>'+sepLine(dn.length,n)+'<div class="zone" id="dn">'+(dn.length?grid(dn):'<div class="mu" style="font-size:14px;text-align:center;padding:14px 0">एक बार दबाओ: पार्टी यहाँ आ जाएगी ✓<br>दबाकर रखो: नाम, मोबाइल, एड्रेस, लोकेशन भरो</div>')+'</div>';
+const over=x=>x.st=='d'||x.st=='n';
+/* What to buy from the chosen party. Things already bought go to the end, struck through. */
+function buyList(p){
+ const l=p.items.map((x,i)=>[x,i]).sort((a,b)=>(a[0].d?1:0)-(b[0].d?1:0));
+ return `<div class="add"><input id="ni" autocomplete="off" enterkeyhint="done" aria-label="क्या खरीदना है" placeholder="क्या खरीदना है? लिखो"><button data-a="addit" aria-label="जोड़ो">${ic('plus')}</button></div><div class="zone" id="bl">`
+ +(l.length?l.map(([x,i])=>`<div class="bi${x.d?' got':''}"><button class="tk" data-a="tick" data-k="${i}" aria-pressed="${!!x.d}"><i>${x.d?ic('check'):''}</i><span>${esc(x.t)}</span></button><button class="ib" data-a="delit" data-k="${i}" aria-label="हटाओ">${ic('x')}</button></div>`).join(''):'<div class="mu" style="font-size:14px;text-align:center;padding:14px 0">लिस्ट खाली है। ऊपर माल का नाम लिखो और + दबाओ।</div>')+'</div>';
 }
-const doneLast=(a,b)=>(a.st=='d')-(b.st=='d')||(a.st=='d'?(a.da||0)-(b.da||0):0);
+function boxes(list,q){
+ if(q)return list.length?grid(list):'<div class="empty">कुछ नहीं मिला</div>';
+ const todo=list.filter(x=>x.st=='p'),p=todo.find(x=>x.id==U.sel),n=p?p.items.filter(x=>!x.d).length:0;
+ return '<div class="zone" id="todo">'+(todo.length?grid(todo):'<div class="empty" style="padding:22px 0">'+(list.length?'इस लिस्ट में सब हो गया ✓':(S.p.length?'यहाँ अभी कोई पार्टी नहीं है':'अभी कोई पार्टी नहीं है।<br>पुरानी लिस्ट लानी हो तो मेन्यू → “बैकअप / PIN” में रिस्टोर करो।'))+'</div>')+'</div>'
+ +`<div class="sep buy" role="separator"><span>${p?`<b>${esc(p.n)}</b>${n?n+' लेना है':p.items.length?'सब ले लिया ✓':'खरीदी लिस्ट'}`:'खरीदी लिस्ट'}</span></div><div id="dn">`
+ +(p?buyList(p):'<div class="mu" style="font-size:14px;text-align:center;padding:18px 0">पार्टी दबाओ: उससे क्या खरीदना है, यहाँ खुलेगा<br>दबाकर रखो: हो गया, बाद में या नहीं हुआ</div>')+'</div>';
+}
+const doneLast=(a,b)=>over(a)-over(b)||(over(a)?(a.da||0)-(b.da||0):0);
 const inLoc=x=>S.sl=='-'?!x.loc:x.loc==S.sl;
 function home(){
  const q=U.q.trim().toLowerCase();
- const list=S.p.filter(x=>x.st!='l'&&(q?(x.n+' '+(x.en||'')).toLowerCase().includes(q):x.c==S.cat)).sort((a,b)=>(a.st=='d')-(b.st=='d')||(a.st=='d'?(a.da||0)-(b.da||0):b.fv-a.fv));
+ const list=S.p.filter(x=>(q?(x.n+' '+(x.en||'')).toLowerCase().includes(q):x.c==S.cat)).sort((a,b)=>doneLast(a,b)||(over(a)?0:b.fv-a.fv));
  const due=S.p.filter(x=>x.st=='l'&&x.rem&&x.rem<=curDate()).length;
  let h=(U.toast?'<div class="mu" style="margin-bottom:8px">✓ '+esc(U.toast)+'</div>':'')+`<div class="srch">${ic('search')}<input id="q" placeholder="पार्टी खोजो" value="${esc(U.q)}"></div>`;
  if(!q)h+='<div class="tabs">'+CATS.map(([k,n])=>`<button class="${S.cat==k?'on':''}" data-a="cat" data-k="${k}">${n} ${S.p.filter(x=>x.c==k&&x.st=='p').length}</button>`).join('')+'</div>';
@@ -288,8 +309,15 @@ function home(){
 return h+boxes(list,q);
 }
 function listView(st,title){
- const l=S.p.filter(x=>x.st==st);
- return `<h2>${title} (${l.length})</h2>`+(l.length?grid(l):'<div class="empty">अभी खाली है</div>');
+ const l=S.p.filter(x=>x.st==st),no=st=='d'?S.p.filter(x=>x.st=='n'):[];
+ return `<h2>${title} (${l.length})</h2>`+(l.length?grid(l):'<div class="empty">अभी खाली है</div>')+(no.length?`<div class="sep" style="color:#c8372d"><span>${ic('x')}नहीं हुआ ${no.length}</span></div>`+grid(no):'');
+}
+/* The details are filled once, here; the daily lists never open them. */
+const filled=p=>!!(p.ph||p.ad||p.loc||p.ll);
+function infoView(){
+ const q=U.q.trim().toLowerCase(),l=S.p.filter(x=>q?(x.n+' '+(x.en||'')).toLowerCase().includes(q):x.c==S.cat),a=l.filter(x=>!filled(x)),b=l.filter(filled);
+ return `<div class="srch">${ic('search')}<input id="q" placeholder="पार्टी खोजो" value="${esc(U.q)}"></div>`+(q?'':'<div class="tabs">'+CATS.map(([k,n])=>`<button class="${S.cat==k?'on':''}" data-a="cat" data-k="${k}">${n} ${S.p.filter(x=>x.c==k&&!filled(x)).length}</button>`).join('')+'</div>')
+ +(l.length?'':'<div class="empty">कुछ नहीं मिला</div>')+(a.length?`<div class="mu" style="font-size:14px;margin-top:10px">जानकारी भरनी बाकी: ${a.length}</div>`+grid(a):'')+(b.length?`<div class="sep"><span>${ic('check')}भर दी ${b.length}</span></div>`+grid(b):'');
 }
 function pcView(){
  const l=S.p.filter(x=>x.pc.st);
@@ -300,7 +328,7 @@ function locsView(){
  S.locs.map(l=>{const t=S.p.filter(x=>x.loc==l),d=t.filter(x=>x.st=='d').length;return `<div class="row" style="cursor:default"><span class="mu">${ic('pin')}</span><div class="nm"><b>${esc(l)}</b><small>${d}/${t.length} हो गया</small></div><button class="btn" data-a="assign" data-k="${esc(l)}">पार्टी चुनो</button><button class="${U.cdel==='l'+l?'btn':'ib'}" data-a="delloc" data-k="${esc(l)}" aria-label="हटाओ">${U.cdel==='l'+l?'पक्का हटाओ?':ic('trash')}</button></div>`}).join('');
 }
 function bylocView(){
- if(!S.locs.length)return '<h2>लोकेशन से खरीदी</h2><div class="empty">अभी कोई लोकेशन नहीं है।<br>किसी पार्टी को दबाकर रखो और उसकी लोकेशन भरो।</div>';
+ if(!S.locs.length)return '<h2>लोकेशन से खरीदी</h2><div class="empty">अभी कोई लोकेशन नहीं है।<br>मेन्यू → “पार्टी की जानकारी” में पार्टी खोलो और लोकेशन भरो।</div>';
  if(S.sl!='-'&&!S.locs.includes(S.sl))S.sl=S.locs[0];
  const left=f=>S.p.filter(x=>x.st=='p'&&f(x)).length;
  return '<div class="tabs" style="padding-top:0">'+S.locs.map(l=>`<button class="${S.sl==l?'on':''}" data-a="sl" data-k="${esc(l)}">${esc(l)} ${left(x=>x.loc==l)}</button>`).join('')+`<button class="${S.sl=='-'?'on':''}" data-a="sl" data-k="-">बिना लोकेशन ${left(x=>!x.loc)}</button></div>`+boxes(S.p.filter(x=>x.st!='l'&&inLoc(x)).sort((a,b)=>doneLast(a,b)||a.o-b.o));
@@ -309,7 +337,7 @@ function upView(){
  return `<h2>पार्टी लिस्ट अपलोड</h2><p class="mu" style="margin:0">हर लाइन में एक पार्टी का नाम। txt/csv फाइल चुनो या नीचे पेस्ट करो।</p><div class="f"><select id="uc">${CATS.map(([k,n])=>`<option value="${k}" ${S.cat==k?'selected':''}>${n}</option>`).join('')}</select><input type="file" id="uf" accept=".txt,.csv,text/plain"><textarea id="ut" rows="8" placeholder="पार्टी 1&#10;पार्टी 2"></textarea></div><button class="btn p" data-a="upl">${ic('up')}लिस्ट जोड़ो</button>`;
 }
 function sumView(){
- return `<h2>समरी</h2><pre>${esc(summary())}</pre><div class="acts"><button class="btn p" data-a="wa">${ic('send')}WhatsApp</button><button class="btn" data-a="copy">${ic('copy')}कॉपी</button><button class="btn" data-a="print">${ic('print')}PDF / प्रिंट</button></div><div class="acts" style="margin-top:12px"><button class="btn" data-a="endtrip">${ic('hist')}${U.cdel==='trip'?'पक्का? सेव होगी, सब पार्टी फिर से बाकी हो जाएँगी':'ट्रिप खत्म करो (हिस्ट्री में सेव)'}</button></div><p class="mu" style="font-size:14px">पार्टी का नाम, मोबाइल, एड्रेस और लोकेशन बने रहेंगे।</p>`;
+ return `<h2>समरी</h2><pre>${esc(summary())}</pre><div class="acts"><button class="btn p" data-a="wa">${ic('send')}WhatsApp</button><button class="btn" data-a="copy">${ic('copy')}कॉपी</button><button class="btn" data-a="print">${ic('print')}PDF / प्रिंट</button></div><div class="acts" style="margin-top:12px"><button class="btn" data-a="endtrip">${ic('hist')}${U.cdel==='trip'?'पक्का? सेव होगी, सब पार्टी फिर से बाकी हो जाएँगी':'ट्रिप खत्म करो (हिस्ट्री में सेव)'}</button></div><p class="mu" style="font-size:14px">पार्टी का नाम, मोबाइल, एड्रेस और लोकेशन बने रहेंगे। जो माल नहीं लिया वो अगली ट्रिप की लिस्ट में रहेगा।</p>`;
 }
 function histView(){
  return `<h2>पिछली ट्रिप</h2>`+(S.hist.length?S.hist.slice().reverse().map(h=>`<details class="row" style="display:block;cursor:default"><summary>${fmt(h.d)} · ${h.n} पार्टी हो गई</summary><pre style="margin-top:8px">${esc(h.t)}</pre></details>`).join(''):'<div class="empty">अभी कोई ट्रिप सेव नहीं है</div>');
@@ -346,18 +374,18 @@ function better(o,fix){
  return o}
 function route(){
  const l=S.p.filter(x=>x.st=='p'&&x.ll&&inRt(x));if(!l.length)return{o:[],km:0,from:null};
- const from=S.p.filter(x=>x.st=='d'&&x.ll&&x.dt==curDate()&&x.da).sort((a,b)=>b.da-a.da)[0]||null;
+ const from=S.p.filter(x=>over(x)&&x.ll&&x.dt==curDate()&&x.da).sort((a,b)=>b.da-a.da)[0]||null;
  let o;if(from)o=better(walk(from,l),true);else{/* Many stops: try only the outermost ones as the start, so a tap never waits. */
   const e=k=>l.slice().sort((a,b)=>k(a)-k(b))[0],st=l.length>10?[...new Set([e(x=>x.ll.a),e(x=>-x.ll.a),e(x=>x.ll.b),e(x=>-x.ll.b)])]:l;
   o=st.map(x=>better(walk(x,l.filter(y=>y!==x)),false)).sort((a,b)=>plen(a)-plen(b))[0]}
  return{o:from?o.slice(1):o,km:plen(o),from}}
 const dirUrl=l=>{const c=x=>+x.ll.a.toFixed(6)+','+ +x.ll.b.toFixed(6),w=l.slice(0,-1);return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c(l[l.length-1]))+(w.length?'&waypoints='+encodeURIComponent(w.map(c).join('|')):'')};
 function routeView(){
- const R=route(),no=S.p.filter(x=>x.st=='p'&&!x.ll&&inRt(x)),dn=S.p.filter(x=>x.st=='d'&&inRt(x)).sort((a,b)=>(a.da||0)-(b.da||0)),nx=R.o.slice(0,4);
+ const R=route(),no=S.p.filter(x=>x.st=='p'&&!x.ll&&inRt(x)),dn=S.p.filter(x=>over(x)&&inRt(x)).sort((a,b)=>(a.da||0)-(b.da||0)),nx=R.o.slice(0,4);
  RN={};R.o.forEach((x,i)=>RN[x.id]=i+1);
  return (S.locs.length?'<div class="tabs" style="padding-top:0"><button class="'+(!S.ml?'on':'')+'" data-a="ml" data-k="">सभी</button>'+S.locs.map(l=>`<button class="${S.ml==l?'on':''}" data-a="ml" data-k="${esc(l)}">${esc(l)}</button>`).join('')+'</div>':'')
  +(nx.length?`<a class="go" href="${esc(dirUrl(nx))}" target="_blank" rel="noopener">${ic('map')}${nx.length>1?'अगली '+nx.length+' पार्टी का रास्ता':'पार्टी का रास्ता'}</a><div class="rn">${R.o.length} पार्टी रूट में${R.km?' · सीधी दूरी '+km(R.km):''}${no.length?' · '+no.length+' की जगह भरनी बाकी':''}</div>`
- :no.length?`<div class="rn" style="font-size:15px">रूट के लिए पार्टी को दबाकर रखो और “दुकान की GPS जगह” भरो। ${no.length} की बाकी है।</div>`:'')
+ :no.length?`<div class="rn" style="font-size:15px">रूट के लिए मेन्यू → “पार्टी की जानकारी” में दुकान की GPS जगह भरो। ${no.length} की बाकी है।</div>`:'')
  +boxes([...R.o,...no,...dn]);
 }
 function mapView(){
@@ -365,7 +393,7 @@ function mapView(){
  let h='<h2>नक्शा और दूरी</h2>';
  if(S.locs.length)h+='<div class="chips"><button class="'+(!S.ml?'on':'')+'" data-a="ml" data-k="">सभी</button>'+S.locs.map(l=>`<button class="${S.ml==l?'on':''}" data-a="ml" data-k="${esc(l)}">${esc(l)}</button>`).join('')+'</div>';
  const miss=S.p.filter(x=>!x.ll&&(!S.ml||x.loc==S.ml)).length;
- if(all.length<2)return h+`<div class="empty">नक्शे के लिए कम से कम 2 पार्टी की GPS लोकेशन सेव होनी चाहिए<br>(अभी ${all.length} सेव हैं)<br>पार्टी को दबाकर रखो और “दुकान की GPS जगह” भरो</div>`;
+ if(all.length<2)return h+`<div class="empty">नक्शे के लिए कम से कम 2 पार्टी की GPS लोकेशन सेव होनी चाहिए<br>(अभी ${all.length} सेव हैं)<br>मेन्यू → “पार्टी की जानकारी” में दुकान की GPS जगह भरो</div>`;
  const st=all.find(x=>x.id==U.ms)||all.slice().sort((a,b)=>a.o-b.o)[0];
  const left=all.filter(x=>x!==st),path=[st];
  while(left.length){const c=path[path.length-1];let bi=0,bd=1e9;left.forEach((x,i)=>{const d=hav(c.ll,x.ll);if(d<bd){bd=d;bi=i}});path.push(left.splice(bi,1)[0])}
@@ -386,7 +414,7 @@ const tile=(at,i,n)=>`<button class="mt" ${at}><i>${ic(i)}</i><b>${n}</b></butto
 function menuView(){
  const v=(k,i,n)=>tile(`data-a="nav" data-k="${k}"`,i,n),C=window.CLOUD;
  return (C?`<div class="mu" id="clst" role="status" style="font-size:13px;text-align:center">${C.text}</div>`:'')+'<div class="mgrid">'
- +v('sum','send','समरी भेजो')+tile('data-a="new"','plus','नई पार्टी')+v('later','clock','बाद में')+v('locs','pin','लोकेशन जोड़ो')+v('map','map','नक्शा और दूरी')+v('up','up','पार्टी लिस्ट डालो')
+ +v('sum','send','समरी भेजो')+tile('data-a="new"','plus','नई पार्टी')+v('info','book','पार्टी की जानकारी')+v('route','go','रूट')+v('locs','pin','लोकेशन जोड़ो')+v('map','map','नक्शा और दूरी')+v('up','up','पार्टी लिस्ट डालो')
  +(S.p.some(hasM)?v('money','rs','खरीदी का हिसाब'):'')+(S.p.some(x=>x.pc.st)?v('pc','box','पार्सल'):'')
  +v('hist','hist','पिछली ट्रिप')
  +`<label class="mt"><i>${ic('cal')}</i><b>तारीख: ${S.d?fmt(S.d).slice(0,5):'आज'}</b><input type="date" id="dt" aria-label="तारीख बदलो" value="${curDate()}"></label>`
@@ -401,12 +429,18 @@ const goodLL=q=>q&&Math.abs(q.a)<=90&&Math.abs(q.b)<=180?q:null;
 const adBtn=p=>{const u=mapUrl(p);return u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${ic('map')}Maps में खोलो</a>`:''};
 /* Details filled in by the earlier version: shown, never lost. */
 function oldInfo(p){
- const l=[p.note?'नोट: '+p.note:'',(p.items||[]).length?'माल: '+p.items.map(i=>(i.d?'✓ ':'')+i.t).join(', '):'',p.pc&&(p.pc.st||p.pc.tr||p.pc.lr)?'पार्सल: '+[PCL[p.pc.st],p.pc.tr,p.pc.lr?'LR '+p.pc.lr:''].filter(Boolean).join(' '):'',hasM(p)?'खरीदी '+rs(num(p.amt))+', दिया '+rs(num(p.paid))+', '+balTx(p):''].filter(Boolean);
+ const l=[p.note?'नोट: '+p.note:'',p.pc&&(p.pc.st||p.pc.tr||p.pc.lr)?'पार्सल: '+[PCL[p.pc.st],p.pc.tr,p.pc.lr?'LR '+p.pc.lr:''].filter(Boolean).join(' '):'',hasM(p)?'खरीदी '+rs(num(p.amt))+', दिया '+rs(num(p.paid))+', '+balTx(p):''].filter(Boolean);
  return l.length||p.img?`<details style="margin:4px 0 14px"><summary class="lb" style="min-height:40px">पहले भरी हुई जानकारी</summary><pre>${esc(l.join('\n'))}</pre>${p.img?`<img class="thumb" src="${esc(p.img)}" alt="पार्टी की फोटो">`:''}</details>`:'';
 }
 let fresh=true;
+function optSheet(){
+ const p=get(U.opt);if(!p)return '';
+ const o=(st,col,i,n)=>`<button class="mt${p.st==st?' now':''}" data-a="mark" data-k="${st}" aria-pressed="${p.st==st}" style="--t:${col}"><i>${ic(i)}</i><b>${n}</b></button>`;
+ return `<div class="veil" data-a="close"></div><div class="sheet${fresh?' in':''}" role="dialog" aria-label="${esc(p.n)}"><div class="bar" style="padding:0"><h1>${esc(p.n)}</h1><button class="ib" data-a="close" aria-label="बंद करो">${ic('x')}</button></div><div class="mgrid">${o('d','#1f9d4c','check','हो गया')}${o('l','#e08600','clock','बाद में')}${o('n','#e5362b','x','नहीं हुआ')}</div>${p.st=='p'?'':'<div class="mu" style="font-size:13px;text-align:center;margin-top:12px">चुना हुआ फिर से दबाओ: वापस बाकी में</div>'}</div>`;
+}
 function sheet(){
  if(U.asg)return asgSheet();
+ if(U.sheet==='opt')return optSheet();
  const p=U.sheet?get(U.sheet):null;if(!p)return '';const nw=U.sheet==='new';
  return `<div class="veil" data-a="close"></div><aside class="drawer side${fresh?' in':''}" role="dialog" aria-label="पार्टी की जानकारी"><div class="bar" style="padding:0"><h1>${nw?'नई पार्टी':esc(p.n)}</h1><button class="ib" data-a="close" aria-label="बंद करो">${ic('x')}</button></div>
  <div class="f"><label>नाम<input data-f="n" id="fn" placeholder="पार्टी का नाम" value="${esc(p.n)}"></label>
@@ -416,44 +450,45 @@ function sheet(){
  <div><div class="lb">दुकान की GPS जगह</div><div id="gpm" role="status" style="font-size:15px;margin:4px 0 8px">${llTx(p)}</div>${gpsOk()?`<button class="btn p" data-a="gps" style="margin-bottom:8px">${ic('pin')}मैं अभी इसी दुकान पर हूँ</button>`:''}<input id="gp" aria-label="GPS जगह पेस्ट करो" autocomplete="off" placeholder="22.30390, 70.80220 पेस्ट करो"><details><summary class="lb">ये नंबर कहाँ मिलेगा?</summary><ol><li>Google Maps खोलो, दुकान पर उंगली दबाकर रखो</li><li>लाल पिन लगेगी, खोज वाली जगह में नंबर आएगा</li><li>उसे कॉपी करके यहाँ पेस्ट करो</li></ol></details>${p.ll?'<button class="lnk" data-a="rmll" style="min-height:40px">GPS जगह हटाओ</button>':''}</div>
  <label>कैटेगरी<select data-f="c">${CATS.map(([k,n])=>`<option value="${k}" ${p.c==k?'selected':''}>${n}</option>`).join('')}</select></label></div>
  ${U.msg?`<p class="ac">${esc(U.msg)}</p>`:''}${nw?'':oldInfo(p)}
- <div class="acts">${nw?`<button class="btn p" data-a="addp">${ic('plus')}पार्टी जोड़ो</button>`:`<button class="btn p" data-a="close">${ic('check')}सेव</button>${p.st=='p'?`<button class="btn" data-a="later" data-id="${p.id}">${ic('clock')}बाद में</button>`:`<button class="btn" data-a="back" data-id="${p.id}">${ic('undo')}बाकी में वापस</button>`}${p.fv?`<button class="btn" data-a="fav" data-id="${p.id}">${ic('star')}ज़रूरी हटाओ</button>`:''}<button class="btn" data-a="delp" data-id="${p.id}">${ic('trash')}${U.cdel==='p'+p.id?'पक्का हटाओ?':'हटाओ'}</button>`}</div></aside>`;
+ <div class="acts">${nw?`<button class="btn p" data-a="addp">${ic('plus')}पार्टी जोड़ो</button>`:`<button class="btn p" data-a="close">${ic('check')}सेव</button>${p.fv?`<button class="btn" data-a="fav" data-id="${p.id}">${ic('star')}ज़रूरी हटाओ</button>`:''}<button class="btn" data-a="delp" data-id="${p.id}">${ic('trash')}${U.cdel==='p'+p.id?'पक्का हटाओ?':'हटाओ'}</button>`}</div></aside>`;
 }
 /* A location typed but not added yet is kept when the panel closes. */
+/* Several things at once: commas or new lines split them. Text not added yet is kept when he taps elsewhere. */
+function takeItem(){const i=$('ni'),v=i&&i.value.trim(),p=U.sel&&get(U.sel);if(!v||!p)return;for(const t of v.split(/[\n,،]+/).map(x=>x.trim()).filter(Boolean))p.items.push({t,d:0});i.value='';save()}
 function takeLoc(){const i=$('pl'),v=i&&i.value.trim(),p=U.sheet&&get(U.sheet);if(!v||!p)return;if(!S.locs.includes(v))S.locs.push(v);p.loc=v;save()}
-const BN=[['home','list','बाकी'],['byloc','pin','लोकेशन'],['route','map','रूट'],['done','check','हो गया'],['menu','grid','मेन्यू']];
+const BN=[['home','list','पार्टी'],['byloc','pin','लोकेशन'],['done','check','हो गया'],['later','clock','बाद में'],['menu','grid','मेन्यू']];
 let lastS=null,lastZ='',lastN=0;
 function render(){
  fresh=lastS!==U.sheet+U.asg;const os=document.querySelector('.sheet,.side'),keep=os&&lastS===U.sheet+U.asg?os.scrollTop:0;lastS=U.sheet+U.asg;
  $('full').hidden=!full;
  $('bn').hidden=U.locked;$('bn').innerHTML=BN.map(([k,i,n])=>`<button data-a="nav" data-k="${k}" class="${S.view==k?'on':''}"${S.view==k?' aria-current="page"':''}>${ic(i)}${n}</button>`).join('');
- const mv=S.view=='menu',C=!!window.CLOUD;$('ic-new').innerHTML=ic('plus');$('ic-moon').innerHTML=ic('moon');$('ic-moon').hidden=!C||!(mv||S.view=='home');$('lo').hidden=!C||!mv;$('cnt').hidden=mv;$('ic-new').hidden=mv;
- const cn=st=>' ('+cntSt(st)+')';$('ttl').textContent=U.locked?'राजकोट खरीदी':{home:'राजकोट खरीदी',menu:'मेन्यू',byloc:'लोकेशन',route:'रूट',done:'हो गया'+cn('d'),later:'बाद में'+cn('l'),locs:'लोकेशन जोड़ो',up:'पार्टी लिस्ट',sum:'समरी',map:'नक्शा और दूरी',hist:'पिछली ट्रिप',bin:'बिन',set:'बैकअप / PIN',money:'हिसाब',pc:'पार्सल'}[S.view]||'राजकोट खरीदी';
+ const mv=S.view=='menu',C=!!window.CLOUD;$('ic-new').innerHTML=ic('plus');$('ic-moon').innerHTML=ic('moon');$('ic-moon').hidden=!C||!(mv||S.view=='home');$('lo').hidden=!C||!mv;$('cnt').hidden=!['home','byloc','route'].includes(S.view);$('ic-new').hidden=mv;
+ const cn=st=>' ('+cntSt(st)+')';$('ttl').textContent=U.locked?'राजकोट खरीदी':{home:'राजकोट खरीदी',menu:'मेन्यू',info:'पार्टी की जानकारी',byloc:'लोकेशन',route:'रूट',done:'हो गया'+cn('d'),later:'बाद में'+cn('l'),locs:'लोकेशन जोड़ो',up:'पार्टी लिस्ट',sum:'समरी',map:'नक्शा और दूरी',hist:'पिछली ट्रिप',bin:'बिन',set:'बैकअप / PIN',money:'हिसाब',pc:'पार्सल'}[S.view]||'राजकोट खरीदी';
  $('cnt').textContent=cntSt('p')+' बाकी';
  $('pg').style.width=(S.p.length?cntSt('d')/S.p.length*100:0)+'%';
  document.body.classList.toggle('split',!U.locked&&(S.view=='home'&&!U.q.trim()||S.view=='byloc'&&S.locs.length>0||S.view=='route'));
- const zk=S.view+(S.view=='byloc'?S.sl:S.view=='route'?S.ml:S.cat),zs=zk===lastZ?['todo','dn'].map(i=>$(i)?$(i).scrollTop:0):[0,0],zn=S.p.filter(x=>x.st=='d'&&(S.view=='byloc'?inLoc(x):S.view=='route'?inRt(x):x.c==S.cat)).length,more=zk===lastZ&&zn>lastN;lastZ=zk;lastN=zn;
+ const zk=S.view+(S.view=='byloc'?S.sl:S.view=='route'?S.ml:S.cat),zt=zk===lastZ&&$('todo')?$('todo').scrollTop:0,zb=U.sel===lastN&&$('bl')?$('bl').scrollTop:0;lastZ=zk;lastN=U.sel;
  if(U.locked){$('m').innerHTML=lockView();$('ov').innerHTML='';return}
- const v=S.view,V={home,done:()=>listView('d','हो गया'),later:()=>listView('l','बाद में'),pc:pcView,locs:locsView,byloc:bylocView,up:upView,hist:histView,bin:binView,set:setView,sum:sumView,map:mapView,menu:menuView,route:routeView,money:moneyView};
+ const v=S.view,V={home,done:()=>listView('d','हो गया'),later:()=>listView('l','बाद में'),pc:pcView,locs:locsView,byloc:bylocView,up:upView,hist:histView,bin:binView,set:setView,sum:sumView,map:mapView,menu:menuView,info:infoView,route:routeView,money:moneyView};
  $('m').innerHTML=(V[v]||sumView)();
- if($('todo')){$('todo').scrollTop=zs[0];$('dn').scrollTop=more?1e6:zs[1]}
+ if($('todo')){$('todo').scrollTop=zt;if($('bl'))$('bl').scrollTop=zb}
  $('ov').innerHTML=sheet();
  const ns=document.querySelector('.sheet,.side');if(ns&&keep)ns.scrollTop=keep;
 }
-function setSt(id,st){const p=get(id);p.st=st;p.dt=st=='p'?'':curDate();p.da=st=='d'?Date.now():0;U.sheet=null;save();render()}
+function setSt(id,st){const p=get(id);p.st=st;p.dt=st=='p'?'':curDate();p.da=over(p)?Date.now():0;U.sheet=null;save();render()}
 function pic(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.6))};im.src=r.result};r.readAsDataURL(file)}
 /* One tap marks a party done (or undoes it). The box moves at once; the others slide into place. */
 let lt=0,lx=0,ly=0,sv=0;
 const saveSoon=()=>{clearTimeout(sv);sv=setTimeout(()=>{sv=0;save()},60)};
 const flush=()=>{if(sv){clearTimeout(sv);sv=0;save()}};
-addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-function tap(id,e){
- const now=Date.now();
- /* A double tap on one spot must not also mark the box that slid in there. */
- if(now-lt<320&&Math.hypot(e.clientX-lx,e.clientY-ly)<30)return;
- lt=now;lx=e.clientX;ly=e.clientY;
- const p=get(id);if(!p)return;const d=p.st!='d';
- const was={};document.querySelectorAll('.app').forEach(b=>{const q=b.getBoundingClientRect();was[b.dataset.id]=[q.left,q.top]});
- p.st=d?'d':'p';p.dt=d?curDate():'';p.da=d?now:0;render();saveSoon();
+addEventListener('pagehide',()=>{takeItem();flush()});document.addEventListener('visibilitychange',()=>{if(document.hidden){takeItem();flush()}});
+/* Writing the list: Enter adds; tapping the list or + does not close the keyboard. */
+document.addEventListener('keydown',e=>{if(e.target.id=='ni'&&e.key=='Enter'&&!e.isComposing){e.preventDefault();document.querySelector('[data-a=addit]').click()}});
+document.addEventListener('mousedown',e=>{if(document.activeElement&&document.activeElement.id=='ni'&&e.target.closest('#dn button'))e.preventDefault()});
+document.addEventListener('focusin',e=>document.body.classList.toggle('typing',e.target.id=='ni'));document.addEventListener('focusout',()=>setTimeout(()=>{const f=document.activeElement;document.body.classList.toggle('typing',!!f&&f.id=='ni')},0));
+function mark(id,st){
+ const p=get(id),now=Date.now(),was={};document.querySelectorAll('.app').forEach(b=>{const q=b.getBoundingClientRect();was[b.dataset.id]=[q.left,q.top]});
+ p.st=st;p.dt=st=='p'?'':curDate();p.da=over(p)?now:0;if(U.sel==id)U.sel='';render();saveSoon();
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  document.querySelectorAll('.app').forEach(b=>{
   if(b.dataset.id==id){b.animate([{transform:'scale(.8)',opacity:.3},{transform:'none',opacity:1}],{duration:140,easing:'ease-out'});return}
@@ -462,7 +497,7 @@ function tap(id,e){
 }
 /* Long press opens the party. Only the sheet is drawn, so the pressed box stays and the finger lifting does nothing. */
 let lp=0,held=false,down=false,px=0,py=0;
-const openP=id=>{fresh=true;U.sheet=id;U.cdel='';U.msg='';$('ov').innerHTML=sheet();lastS=U.sheet+U.asg;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}};
+const openP=id=>{fresh=true;if(S.view=='info')U.sheet=id;else{U.sheet='opt';U.opt=id}U.cdel='';U.msg='';$('ov').innerHTML=sheet();lastS=U.sheet+U.asg;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}};
 const stopLp=()=>{clearTimeout(lp);lp=0};
 document.addEventListener('pointerdown',e=>{held=false;down=true;stopLp();const b=e.target.closest('.app');if(!b||e.button)return;px=e.clientX;py=e.clientY;lp=setTimeout(()=>{lp=0;held=true;openP(b.dataset.id)},450)});
 document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-px,e.clientY-py)>10)stopLp()});
@@ -475,11 +510,11 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const a=b.dataset.a,id=b.dataset.id,k=b.dataset.k;
  if(a!='upl'&&a!='bk'&&a!='rs')U.toast='';
- if(a=='tap'){tap(id,e);return}
+ takeItem();
  if(U.sheet&&a!='ploc'&&a!='delp')takeLoc();
  if(a=='menu'){S.view=S.view=='menu'?'home':'menu';U.cdel='';scrollTo(0,0);save()}
  else if(a=='close'){U.drawer=false;U.sheet=null;U.asg='';U.asgAll=false;U.cdel=''}
- else if(a=='nav'){if(S.view!=k)scrollTo(0,0);S.view=k;U.drawer=false;U.sheet=null;U.cdel='';save()}
+ else if(a=='nav'){if(S.view!=k)scrollTo(0,0);S.view=k;U.q='';U.drawer=false;U.sheet=null;U.cdel='';save()}
  else if(a=='cat'){S.cat=k;save()}
  else if(a=='sl'){S.sl=k;save()}
  else if(a=='next'){U.drawer=false;const l=S.p.filter(x=>x.st=='p'&&x.c==S.cat).sort((x,y)=>y.fv-x.fv),n=l[0]||S.p.find(x=>x.st=='p');if(n){U.sheet=n.id;U.cdel=''}}
@@ -487,6 +522,8 @@ document.addEventListener('click',e=>{
  else if(a=='later'){setSt(id,'l');return}
  else if(a=='back'){setSt(id,'p');return}
  else if(a=='open'){U.sheet=id;U.cdel='';U.msg=''}
+ else if(a=='opt'){U.sheet='opt';U.opt=id}
+ else if(a=='mark'){const p=get(U.opt);U.sheet=null;if(p){mark(p.id,p.st==k?'p':k);return}}
  else if(a=='new'){U.msg='';U.d={n:'',c:S.cat,ph:'',ad:'',loc:S.view=='byloc'&&S.sl!='-'?S.sl:'',ll:null};U.sheet='new'}
  else if(a=='ploc'){const p=get(U.sheet);p.loc=p.loc==k?'':k;save()}
  else if(a=='padd'){}
@@ -495,8 +532,10 @@ document.addEventListener('click',e=>{
  else if(a=='ml'){S.ml=k;save()}
  else if(a=='mstart'){U.ms=+id}
  else if(a=='fav'){const p=get(id);p.fv=p.fv?0:1;save()}
- else if(a=='addit'){const t=$('ni').value.trim();if(t){get(id).items.push({t,d:0});save()}}
- else if(a=='delit'){get(U.sheet).items.splice(+k,1);save()}
+ else if(a=='sel'){U.sel=+id;if(U.q){const p=get(id);S.cat=p.c;U.q='';save()}}
+ else if(a=='addit'){render();const i=$('ni');if(i)i.focus({preventScroll:true});if($('bl'))$('bl').scrollTop=0;return}
+ else if(a=='tick'){const x=get(U.sel).items[+k];if(x){x.d=x.d?0:1;save()}}
+ else if(a=='delit'){get(U.sel).items.splice(+k,1);save()}
  else if(a=='rmimg'){get(id).img='';save()}
  else if(a=='addp'){const d=U.d,n=d.n.trim();if(!n){U.msg='पहले पार्टी का नाम लिखो'}else{newId();const p=mk(n,d.c);p.ph=d.ph;p.ad=d.ad;p.loc=d.loc;p.ll=d.ll;S.p.push(p);U.sheet=null;U.msg='';save()}}
  else if(a=='delp'){if(U.cdel!=='p'+id){U.cdel='p'+id;render();return}S.bin.push({...get(id),del:Date.now()});S.p=S.p.filter(x=>x.id!=id);U.sheet=null;U.cdel='';save()}
@@ -510,7 +549,7 @@ document.addEventListener('click',e=>{
  else if(a=='wa'){window.open('https://wa.me/?text='+encodeURIComponent(summary()),'_blank');return}
  else if(a=='copy'){try{navigator.clipboard.writeText(summary());b.lastChild.textContent='कॉपी हो गया'}catch(x){}return}
  else if(a=='print'){try{window.print()}catch(x){}return}
- else if(a=='endtrip'){if(U.cdel!=='trip'){U.cdel='trip'}else{S.hist.push({d:curDate(),n:cntSt('d'),t:archive()});S.p.forEach(x=>{const b=bal(x);x.st='p';x.dt='';x.rem='';x.note='';x.items=[];x.pc={st:'',tr:'',lr:''};x.old=b>0?String(b):'';x.amt='';x.paid=b<0?String(-b):''});U.cdel='';S.view='hist';save()}}
+ else if(a=='endtrip'){if(U.cdel!=='trip'){U.cdel='trip'}else{S.hist.push({d:curDate(),n:cntSt('d'),t:archive()});S.p.forEach(x=>{const b=bal(x);x.st='p';x.dt='';x.rem='';x.note='';x.items=x.items.filter(i=>!i.d);x.pc={st:'',tr:'',lr:''};x.old=b>0?String(b):'';x.amt='';x.paid=b<0?String(-b):''});U.cdel='';S.view='hist';save()}}
  else if(a=='bk'){const j=backup();$('bt').value=j;try{navigator.clipboard.writeText(j)}catch(x){}$('bt').select();U.toast='';return}
  else if(a=='rs'){try{const o=JSON.parse($('bt').value);if(!o.p)throw 0;const imgs={};S.p.forEach(x=>{if(x.img)imgs[x.id]=x.img});const was=[...S.p.map(x=>({...x,del:Date.now()})),...S.bin];S=o;norm();
   /* parties that the backup lacks go to the bin, not away */
@@ -529,7 +568,6 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.asg){get(t.dataset.asg).loc=t.checked?U.asg:'';save()}
- else if(t.dataset.it!==undefined&&U.sheet){get(U.sheet).items[+t.dataset.it].d=t.checked?1:0;save();render()}
  else if(t.dataset.f&&U.sheet){const p=get(U.sheet),[x,y]=t.dataset.f.split('.');if(!p)return;if(y)p[x][y]=t.value;else if(x!='n')p[x]=t.value;else if(t.value.trim())p.n=t.value.trim();else t.value=p.n;save();if(x=='c'||x=='loc')render()}
  else if(t.id=='dfrom'){U.df=+t.value;render()}
  else if(t.id=='dt'){S.d=(t.value&&t.value!=today())?t.value:'';save();render()}
