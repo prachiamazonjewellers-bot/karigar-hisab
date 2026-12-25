@@ -3,7 +3,7 @@
 h1{font-size:24px;font-weight:800;line-height:1.25;letter-spacing:-.3px;margin:0}h3{margin:22px 4px 10px}h4{font-size:13px;font-weight:600;color:var(--mu);margin:16px 4px 6px}p{margin:0}h4 label{margin:0}
 .r{display:flex;align-items:center;gap:10px}.gx{flex:1;min-width:0}.wr{display:flex;flex-wrap:wrap;gap:8px}.stk{display:grid;gap:12px}.c{text-align:center}.w{color:var(--gd)}.f{width:100%}.gap{height:18px}
 button,label{cursor:pointer}[hidden]{display:none!important}
-main{padding-top:92px;padding-bottom:180px;min-height:100dvh}main>.mu:first-of-type{margin-bottom:8px}main.wd{max-width:1160px}main>h3:first-of-type,.card+h3{margin-top:18px}
+main{padding-top:calc(68px + env(safe-area-inset-top,0px));padding-bottom:180px;min-height:100dvh}main>.mu:first-of-type{margin-bottom:8px}main.wd{max-width:1160px}main>h3:first-of-type,.card+h3{margin-top:18px}
 body button.p{margin-top:0;min-height:50px;padding:12px 18px}body button.s{min-height:48px;font-size:15px}button.p.fit,button.s.fit{width:auto;flex:none}body button.p.xl{min-height:66px;font-size:20px;font-weight:700}
 .lk.gx{text-align:left}.lk{border:0;background:none;min-height:44px;padding:0 6px;font:inherit;font-size:15px;font-weight:600;color:var(--ac)}button:disabled{opacity:.55}
 body :is(.ch){min-height:44px}.two{gap:10px}
@@ -183,3 +183,10 @@ html body .mtl.swt{min-height:98px}.swr{display:flex;align-items:center;gap:9px}
 html body .mtg .swt:disabled{opacity:.45}.mtg.m1{grid-template-columns:1fr}html body .m1 .swt{flex-direction:row-reverse;align-items:center;min-height:68px;padding:12px 16px}.m1 .swt b{flex:1;font-size:17px}
 /* मेन्यू में IN और OUT */
 .io2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}html body .iob{display:grid;place-content:center;justify-items:center;box-sizing:border-box;width:100%;min-width:0;height:78px;min-height:78px;padding:0;border:0;border-radius:20px;color:#fff;font:inherit;box-shadow:none}html body .iob.in{background:#1f8a3b}html body .iob.out{background:#d9291f}.iob b{font-size:21px;font-weight:700;letter-spacing:.4px}.iob small{font-size:13px;font-weight:600}html body .iob:disabled{opacity:1;background:#eef0f5;color:#8a90a0}html.dark body .iob:disabled{background:#1c2231;color:#7f8798}html body .iob.did:disabled{background:#dcf5e3;color:#1b7a34}html.dark body .iob.did:disabled{background:#173d24;color:#7ee2a0}
+/* ऊपर की पट्टी: छोटी, एक लाइन में */
+html body header{padding-bottom:8px;padding-top:calc(7px + env(safe-area-inset-top,0px))}html body header #ttl{font-size:20px}html body #ttl small{display:inline;font-size:14px}html body header .hbt{width:38px;height:38px}header .hbt::after{content:"";position:absolute;inset:-4px}header .hbt>svg{width:20px;height:20px}
+/* काम के तीन पैनल */
+.bkm{margin:10px 0 8px;text-align:center;font-size:15px;font-weight:600;color:var(--mu)}.spn{margin:0 0 12px;padding:10px 8px 1px;border-radius:26px}.spn.pnh{background:rgba(255,190,60,.24)}.spn.pnn{background:rgba(255,90,80,.15)}.spn.pnf{background:rgba(48,179,86,.17);padding-bottom:10px}html.dark .spn.pnh{background:rgba(255,190,60,.13)}html.dark .spn.pnn{background:rgba(255,90,80,.13)}html.dark .spn.pnf{background:rgba(48,179,86,.14)}
+html body .shd{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;min-height:38px;height:38px;margin:0 auto 10px;padding:0 16px;border:0;border-radius:19px;font:inherit;font-size:16px;box-shadow:none;color:#fff}html body .pnf .shd{margin-bottom:0;min-height:42px;height:42px}.pnf .lst{margin-top:10px}.shd b{font-weight:700}.shd em{font-style:normal;font-size:15px;font-weight:700;opacity:.9}.shd svg{width:18px;height:18px;fill:none;stroke-width:2.400}html body .shd .go1{color:inherit;margin:0}
+html body .pnh .shd{background:#ffc23d;color:#3d2900}html body .pnn .shd{background:#d23a2f}html body .pnf .shd{background:#1f8a3b}
+html body .sheet>header .ttl{font-size:20px}
