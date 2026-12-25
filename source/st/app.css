@@ -92,3 +92,4 @@ html body #bn{max-width:400px}html body #bn button{font-size:12px}
 @media(max-height:480px){body:has(textarea:focus) :is(#bn,.mic,.send){display:none!important}}
 .mic,button.big-mic{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 body:has(main .send) .mic{bottom:calc(188px + env(safe-area-inset-bottom,0px))}
+html body .dw .ln.up{border-bottom:0;border-top:1px solid rgba(60,60,67,.14)}html.dark body .dw .ln.up{border-color:rgba(255,255,255,.14)}
