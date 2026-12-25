@@ -191,6 +191,7 @@ const A={
  async bksave(){try{if(cloud&&!store.demo)await cloud.older('all');await S.dl.save({filename:`prachi-staff-backup-${day(0)}.json`,data:packed()});store.cfg.bk=day(0);store.save();toast('Backup save हो गया')}catch{toast('Save नहीं हुआ, "कॉपी करो" से ले लो')}draw()},
  async bkcopy(){if(cloud&&!store.demo)await cloud.older('all').catch(()=>{});if(await copy(packed(),'Backup कॉपी हो गया, WhatsApp पर खुद को भेज दो')){store.cfg.bk=day(0);store.save();draw()}},
  /* जिसे काम करना है उससे एक बार पूछते हैं, ताकि गलती से दब गया तो काम पूरा न लग जाए */
+ io(){if(L.punches(S.me,day(0)).at(-1)?.k==='i')S.sure={out:1};else{view.off=0;A.punch()}},outyes(){S.sure=null;view.off=0;A.punch()},
  sureno(){S.sure=null},sureyes(){const x=S.sure;S.sure=null;if(x)A.set({...x,k:'f',ok:1})},
  set(d){if(d.k==='f'&&doer(d.s)&&L.T(d.t).ph&&!store.DB.logs[L.lid(d.t,d.s)]?.z)return toast('पहले नीचे "काम के बाद" की फोटो डालो');if(d.k==='f'&&doer(d.s)&&!d.ok){if(L.st({...L.T(d.t),id:d.t},d.s)!=='f'){$('toast').hidden=true;S.sure={t:d.t,s:d.s}}return}if(d.k==='f'||!S.sheet)S.sheet=null;undoable(d.k==='f'?'शाबाश! काम पूरा':L.ST[d.k][0]+' लिख दिया',()=>finish(d.t,d.s,d.k));navigator.vibrate?.(30)},
  say(d){const u=new SpeechSynthesisUtterance(L.T(d.t).title);u.lang='hi-IN';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)},
