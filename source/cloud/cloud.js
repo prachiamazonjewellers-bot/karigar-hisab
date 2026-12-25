@@ -3,7 +3,7 @@
 import {initializeApp} from 'firebase/app';
 import {initializeAuth,inMemoryPersistence,browserSessionPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,connectAuthEmulator} from 'firebase/auth';
 import {initializeFirestore,memoryLocalCache,connectFirestoreEmulator,collection,doc,query,where,onSnapshot,getDoc,getDocFromServer,getDocs,getDocsFromServer,setDoc,deleteDoc,updateDoc,writeBatch,deleteField,FieldPath,waitForPendingWrites,limit} from 'firebase/firestore';
-const COL=['tasks','logs','att','notes'],MAPS={st:1,redo:1,rd:1};
+const COL=['tasks','logs','att','notes'],MAPS={st:1,redo:1,rd:1,nt:1};
 /* config चार हिस्सों में: pub सब पढ़ें, boss ओनर-मैनेजर, priv अपना-अपना, pins सिर्फ ओनर */
 const PUB=['staff','depts','tpl','perm'],BOSS=['sug','no','ai','bk'],PRIV=['box','gk'];
 let app,app2,auth,auth2,fs,store,key='',me=null,subs=[],base={},cfgBase={},pins=null,chain=Promise.resolve(),got={},months=new Set(),ready=false,left=0;

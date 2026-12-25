@@ -46,6 +46,8 @@ export const tasks=()=>once('tasks',()=>every().filter(t=>!t.gone));
 export const lid=(t,s)=>T(t)?.key||`${t}_${s}_${pkey(per(T(t)||{}),date())}`,log=(t,s)=>store.DB.logs[lid(t.id,s)]||{};
 export const st=(t,s)=>log(t,s).s||(!t.rep&&t.st?.[s])||'n';
 const vis=(t,s,d)=>t.sids.includes(s)&&(t.rep?pkey(per(t),d)>=pkey(per(t),t.date)&&(!t.end||d<=t.end):pkey(per(t),t.date)===pkey(per(t),d)||!!store.DB.logs[`${t.id}_${s}_${pkey(per(t),d)}`]?.s||t.fd===d||(d===day(0)&&t.date<d&&(t.st?.[s]||'n')!=='f'));
+/* काम पर लिखे नोट। काम कई दिन चले तो हर दिन के log से, पुराने पहले। */
+export const notesOf=(t,s)=>once('nt'+t+s,()=>{const x=T(t),k=x&&!x.rep&&!x.key?`${t}_${s}_`:'',L1=x?(k?Object.entries(store.DB.logs).filter(([i])=>i.startsWith(k)):[[lid(t,s),store.DB.logs[lid(t,s)]||{}]]):[],o=[];for(const [key,l] of L1)for(const [id,n] of Object.entries(l.nt||{}))if(n)o.push({...n,id,key});return o.sort((a,b)=>a.t-b.t)});
 /* किसी दिन पूरे किए हुए काम, जिस दिन पूरे हुए उसी दिन में */
 export const doneOn=(s,d)=>once('do'+s+d,()=>{const o=[];for(const [,l] of Object.entries(store.DB.logs)){if(l.sid!==s||l.s!=='f'||(l.ft?fmt(new Date(l.ft)):l.date)!==d)continue;const t=T(l.tid);if(t)o.push([l.ft||0,t.id?t:{...t,id:l.tid}])}return o.sort((a,b)=>b[0]-a[0]).map(x=>x[1])});
 const byS=s=>once('by'+s,()=>tasks().filter(t=>t.sids.includes(s)));
