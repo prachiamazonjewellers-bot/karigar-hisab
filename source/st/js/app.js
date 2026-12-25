@@ -41,7 +41,7 @@ store.onfail=e=>toast(e?.code==='offline'?'Internet नहीं है। App �
 
 /* लॉगिन याद नहीं रखा जाता: app जब भी खुले, PIN लगेगा */
 write(ME,null);
-const enter=id=>{Object.assign(S,{me:id,tab:'h',per:'d',open:'',pin:'',first:'',setup:'',sheet:null,F:fresh()});view.off=0;miss=0;daily()};
+const enter=id=>{Object.assign(S,{sug:false,me:id,tab:'h',per:'d',open:'',pin:'',first:'',setup:'',sheet:null,F:fresh()});view.off=0;miss=0;daily()};
 /* एक PIN = एक ही आदमी। इसी से पैनल पहचाना जाता है। */
 const whose=p=>[...(store.cfg.ownerPin===p?['owner']:[]),...(store.cfg.managerPin===p?['manager']:[]),...staff().filter(s=>s.pin===p).map(s=>s.id)];
 const taken=(p,me)=>whose(p).some(x=>x!==me);
@@ -53,7 +53,7 @@ async function online(f){if(S.wait)return;S.wait=true;S.pin='';draw();try{const 
 const HERE='prachi-here',here=()=>{try{const x=JSON.parse(sessionStorage.getItem(HERE));return x&&Date.now()-x.t<30*6e4?x:null}catch{return null}};
 const stay=()=>{try{S.me&&!store.demo?sessionStorage.setItem(HERE,JSON.stringify({t:Date.now(),me:S.me,tab:S.tab,per:S.per,open:S.open})):sessionStorage.removeItem(HERE)}catch{}};
 addEventListener('pagehide',stay);document.addEventListener('visibilitychange',()=>{if(document.hidden)stay()});setInterval(()=>{if(S.me&&!document.hidden)stay()},20000);
-const back=x=>{if(['h','p','tm','mn','at','ck','hs','sg','bx'].includes(x.tab))Object.assign(S,{tab:x.tab,per:x.per||'d',open:x.open||''});if(S.tab==='sg')load()};
+const back=x=>{if(['h','p','tm','at','ck','dn','hs','sg','bx'].includes(x.tab))Object.assign(S,{tab:x.tab,per:x.per||'d',open:x.open||''});if(S.tab==='sg')load()};
 async function connect(){S.link='wait';draw();try{S.link=await cloud.start(store);if(S.link==='new')store.cfg.ownerPin=null;
   if(S.link==='ready'){const x=here();S.wait=true;draw();let id=null;try{id=await cloud.resume(!!x)}catch(e){console.warn(e)}S.wait=false;if(id&&id===x?.me){S.base=id==='owner'||id==='manager'?id:'team';enter(id);back(x)}}}catch(e){console.warn(e);S.wait=false;S.link='net'}draw()}
 function typed(v){if(S.wait)return;S.pin=v.replace(/\D/g,'').slice(0,4);if(S.pin.length<4)return;const p=S.pin,c=store.cfg;S.pin='';if(Date.now()<until)return toast('थोड़ा रुको, फिर डालो');
@@ -150,7 +150,7 @@ const A={
  /* एक टच: पूरा या वापस। फोटो ज़रूरी हो तो फोटो वाला पेज खुलता है। */
  tk(d){const T=L.T(d.t),l=store.DB.logs[L.lid(d.t,d.s)]||{},k=L.st({...T,id:d.t},d.s);if(k==='f'){if(doer(d.s)&&l.c==='y')return toast('ये काम पास हो चुका है');undoable('टिक हटा दिया',()=>finish(d.t,d.s,'n'));return}if(doer(d.s)&&T.ph&&!l.z){S.sheet={k:'ask',t:d.t,s:d.s};return}A.set({...d,k:'f'})},
  /* सुझाव: एक टच में दे दो */
- sgive(d){const x=ideas().find(x=>L.nm(x.title)===L.nm(d.t));if(!x)return;if(!x.sids.length)return A.tab({k:'sg'});undoable(L.names(x.sids)+' को काम दे दिया',()=>{store.put('tasks',uid(),{title:x.title,dept:x.dept||'',sids:x.sids,pri:x.pri,per:x.per,rep:!!x.rep,date:x.date||day(0),due:'',st:{}});told([x])})},
+ sgo(){S.sug=!S.sug},sgive(d){const x=ideas().find(x=>L.nm(x.title)===L.nm(d.t));if(!x)return;if(!x.sids.length)return A.tab({k:'sg'});undoable(L.names(x.sids)+' को काम दे दिया',()=>{store.put('tasks',uid(),{title:x.title,dept:x.dept||'',sids:x.sids,pri:x.pri,per:x.per,rep:!!x.rep,date:x.date||day(0),due:'',st:{}});told([x])})},
  giveto(d){S.F={...fresh(),sids:[d.id]};S.tab='add'},
  aioff(){undoable('AI बंद कर दी',()=>{delete store.cfg.gk;store.save()})},
  newrep(){S.F={...fresh(),rep:true};S.tab='add'},

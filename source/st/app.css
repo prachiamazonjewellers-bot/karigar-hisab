@@ -116,3 +116,8 @@ html body #bn.b5~button.mic{width:54px;height:54px;left:calc(50% + var(--bw)/2 -
 html,body{overscroll-behavior:none}dialog,.dw{overscroll-behavior:contain}
 .lkb{display:grid;place-items:center;box-sizing:border-box;margin-top:14px;min-height:48px;border-radius:24px;text-decoration:none;font-weight:700;background:#e3efff;color:var(--ac)}html.dark .lkb{background:#24344f}
 .sug .ln .p.fit{padding:0 16px;min-height:38px;height:38px;font-size:14px}
+/* एक ही साइड मेन्यू */
+.d3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.d3 button{border:0;border-radius:16px;background:#eaf1ff;color:#111318;font:inherit;padding:11px 4px;text-align:center}.d3 b{display:block;font-size:15px}.d3 small{color:var(--mu);font-size:12.5px}html.dark .d3 button{background:#22304c;color:#fff}
+html body .dw .ln{min-height:54px;padding:5px 0}.dw .dwl{margin-top:8px}.dw .ini{width:36px;height:36px}.dw .ini svg{width:21px;height:21px}.dw .bdg{position:static;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff3b30;color:#fff;font-size:12px;font-weight:700;font-style:normal;display:grid;place-items:center;margin-right:6px}.dw .ln.here b{color:var(--ac)}.dw .dwl .ln:last-child{border-bottom:0}
+/* सुझाव: दिए हुए काम से अलग दिखे */
+html:root body .sug{margin-top:14px;background:#e9f2ff;border:1px dashed rgba(0,122,255,.38);box-shadow:none}html.dark:root body .sug{background:#1a2640}.adn,.aup{display:inline-block;transform:rotate(90deg)}.aup{transform:rotate(-90deg)}
