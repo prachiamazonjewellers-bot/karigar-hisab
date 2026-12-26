@@ -11,6 +11,6 @@ with sync_playwright() as p:
     lp(W);print('खुला:',R('#dc')[:90]);a('[data-a=nsave]');print(R('#toast'));g.fill('#ntx','डिब्बे खत्म हो गए, 20 चाहिए');sh();a('[data-a=nsave]');print(R('#toast'),'|',g.inner_text(W).replace('\n','|')[:120]);sh()
     lp(W);g.fill('#ntx','दूसरा नोट');a('#dc header button');lp(W);print('दो नोट',R('#dc .nls'));a('[data-a=ndel]');print(R('#toast'));lp(W) if not g.locator('#dc .sheet').count() else 0;print(R('#dc .nls'));a('#dc header button')
     a(W+' .wt');sh();print('पेज में नोट बटन',g.locator('#dc [data-a=nopen]').count());a('#dc header button')
-    out('1111');print('ओनर होम:',g.inner_text('main .wk:has-text("पार्सल")').replace('\n','|'));lp('main .wk:has-text("पार्सल")');g.fill('#ntx','कल मँगा देंगे');sh();a('[data-a=nsave]');a('header .bell',300) if g.locator('header .bell').count() else a('header .hbt');print('घंटी:',R()[:260])
+    out('1111');print('ओनर होम:',g.inner_text('main .wk:has-text("पार्सल")').replace('\n','|'));lp('main .wk:has-text("पार्सल")');a('[data-a=pknote]');g.fill('#ntx','कल मँगा देंगे');sh();a('[data-a=nsave]');a('header .bell',300) if g.locator('header .bell').count() else a('header .hbt');print('घंटी:',R()[:260])
     out('5555');print('अमित को भी:',g.inner_text('main .wk:has-text("पार्सल")').replace('\n','|')[:140]);out('3333');lp(W);print('राहुल:',R('#dc .nls'));sh();print(g.evaluate('document.documentElement.scrollWidth'),er)
     o=Image.new('RGB',(434*n[0],900),'gray');[o.paste(Image.open(f'/tmp/n{i+1}.png').convert('RGB'),(434*i,0)) for i in range(n[0])];o.save('nt.png')
