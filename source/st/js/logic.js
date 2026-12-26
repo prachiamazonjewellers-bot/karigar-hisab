@@ -10,7 +10,12 @@ export const nice=d=>d===day(0)?'आज':d===day(1)?'कल':d===day(-1)?'बी
 export const clock=ms=>{const d=new Date(ms),h=d.getHours();return (h%12||12)+':'+two(d.getMinutes())+(h<12?' am':' pm')};
 export const ST={n:['शुरू नहीं करा',0],h:['थोड़ा करा है',50],b:['थोड़ा करा है',75],f:['कर दिया है',100]};
 /* काम तीन तरह के: d = आज का, w = हफ्ते का (सोमवार से), m = महीने का। टिक उसी दिन/हफ्ते/महीने के लिए गिना जाता है। */
-export const PER={d:['आज','आज के काम','रोज़ अपने आप'],w:['हफ्ता','हफ्ते के काम','हर हफ्ते अपने आप'],m:['महीना','महीने के काम','हर महीने अपने आप']};
+export const PER={d:['आज','आज के काम','रोज़ अपने आप'],w:['हफ्ता','हफ्ते के काम','हर हफ्ते अपने आप'],m:['महीना','महीने के काम','हर महीने अपने आप'],r:['रोज़','रोज़ के काम','रोज़ अपने आप']};
+/* चार सेक्शन: r रोज़, d आज, w हफ्ता, m महीना */
+export const sec=t=>per(t)==='d'&&t.rep?'r':per(t),SECS=['r','d','w','m'];
+export const inSec=(s,k)=>list(s,k==='r'?'d':k).filter(t=>sec(t)===k);
+/* काम देते समय सेक्शन लगाना। जिसमें पहले से हफ्ता, महीना, रोज़ या आगे की तारीख बोली या चुनी है उसे नहीं छेड़ते। */
+export const said=x=>x.per!=='d'||!!x.rep||(x.date||day(0))>day(0);
 export const per=t=>t.per||'d';
 export const pkey=(p,d)=>{if(p==='m')return d.slice(0,7)+'-01';if(p!=='w')return d;const [y,m,g]=d.split('-').map(Number),x=new Date(y,m-1,g);x.setDate(x.getDate()-(x.getDay()+6)%7);return fmt(x)};
 export const view={off:0};export const date=()=>day(view.off);
