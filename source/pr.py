@@ -8,9 +8,9 @@ with sync_playwright() as p:
     for _ in(1,2):
         m=g.locator('.mic').bounding_box();g.mouse.move(m['x']+25,m['y']+25);g.mouse.down();g.wait_for_timeout(600);g.mouse.up();g.wait_for_timeout(900)
         if g.locator('#dc [data-sn]').count():break
-    print('पहले',g.inner_text('.psg .on'));sh();a('[data-a=snpri][data-k=n]');print('बदला',g.inner_text('.psg .on'),'| नाम टिका',g.locator('#dc .ch.on').count());sh()
+    print('पहले',g.inner_text('.psg .on'));sh();a('[data-a=snpri][data-k=h]');print('बदला',g.inner_text('.psg .on'),'| नाम टिका',g.locator('#dc .ch.on').count());sh()
     a('[data-a=sngo]');a('[data-a=gsec][data-k=d]');a('main .wk:has-text("कांच") .gx');print('काम में:',R('#dc .seg >> nth=1'),'→',g.locator('#dc .seg >> nth=1').locator('.on').inner_text());a('#dc header button')
     a('[data-a=flip]');a('#bn [data-k=dl]');a('main .nb');a('main .nb');a('main .ln:has-text("चेक")');a('#send button:has-text("राहुल")');
     if not g.locator('.gs4').count():a('#send button.f')
-    a('[data-a=gpri][data-k=n]');sh();a('[data-a=gsec][data-k=w]');print(R('#toast'),[e.inner_text().replace('\n','|')[:60] for e in g.locator('main .wk').all()]);print(er)
+    a('[data-a=gpri][data-k=h]');sh();a('[data-a=gsec][data-k=w]');print(R('#toast'),[e.inner_text().replace('\n','|')[:60] for e in g.locator('main .wk').all()]);print(er)
     o=Image.new('RGB',(434*n[0],900),'gray');[o.paste(Image.open(f'/tmp/z{i+1}.png').convert('RGB'),(434*i,0)) for i in range(n[0])];o.save('pr.png')

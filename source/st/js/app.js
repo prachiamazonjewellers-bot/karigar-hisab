@@ -104,7 +104,7 @@ function toCart(Q,e){const F=S.F,other=[];if(!F.sids.length&&!F.cart.length&&Q[0
  if(other.length){toBox(other);toast('दूसरे नाम वाला काम "जमा काम" में रख दिया')}}
 const lof=l=>l==='box'?box():S.F.cart;
 /* सुधार पक्का: जो लिखा वही रहता है। लाइन में किसी का नाम हो तो वो पहचानकर अलग कर देता है। */
-function settle(l,x){if(!x.e)return;delete x.e;x.title=x.title.replace(/\s+/g,' ').trim();if(!x.title)return;const Q=L.parse(x.title.replace(/,/g,' '),{sids:[],pri:'h',rep:false,per:'d',date:day(0),due:''})[0];if(l==='box'&&Q?.sids.length){x.title=Q.title;x.sids=Q.sids;x.on=true}x.dept=L.deptOf(x.title)||x.dept||''}
+function settle(l,x){if(!x.e)return;delete x.e;x.title=x.title.replace(/\s+/g,' ').trim();if(!x.title)return;const Q=L.parse(x.title.replace(/,/g,' '),{sids:[],pri:'n',rep:false,per:'d',date:day(0),due:''})[0];if(l==='box'&&Q?.sids.length){x.title=Q.title;x.sids=Q.sids;x.on=true}x.dept=L.deptOf(x.title)||x.dept||''}
 function settleAll(l){const A=lof(l);if(!A.some(x=>x.e))return;for(const x of A)settle(l,x);if(l==='box'){store.cfg.box=(store.cfg.box||[]).filter(x=>x.title);store.save()}else S.F.cart=S.F.cart.filter(x=>x.title)}
 let asking=0;
 /* बोला हुआ तुरंत जुड़ता है (होम से: जमा काम में, मेंबर के पेज से: उसी के चुने कामों में)। AI हो तो बाद में लाइन सुधारता है। */
@@ -123,20 +123,20 @@ document.addEventListener('visibilitychange',()=>{if(S.sheet?.k!=='snap'||S.sn?.
 function snapPic(url){if(!S.sn)return;camOff();const id=uid();Object.assign(S.sn,{step:'pic',url,id,t:Date.now(),view:keep(id,url)});talkNow()}
 /* फोटो खिंचते ही माइक खुद चालू; चुप होते ही खुद बंद */
 function talkNow(){S.T=S.live='';S.held=S.hold=false;S.auto=true;draw();if(AI.dic&&!S.typed&&!S.sn.items.some(x=>x.title))listen()}
-function snapTalk(t){const o=S.sn;if(o.step!=='pic')return draw();const base={sids:[],pri:'h',rep:false,per:'d',date:day(0),due:''},last=o.items.at(-1),Q=L.cut(t).flatMap(x=>L.parse(x,base)).map(x=>({...x,dept:x.dept||L.guess(x.title)}));
+function snapTalk(t){const o=S.sn;if(o.step!=='pic')return draw();const base={sids:[],pri:'n',rep:false,per:'d',date:day(0),due:''},last=o.items.at(-1),Q=L.cut(t).flatMap(x=>L.parse(x,base)).map(x=>({...x,dept:x.dept||L.guess(x.title)}));
  if(!Q.length){const w=L.called(t);if(w.length&&last){const E=o.items.filter(x=>!x.sids.length);for(const x of E.length?E:[last])x.sids=[...new Set([...x.sids,...w])]}else toast('कुछ समझ नहीं आया, माइक दबाकर फिर बोलो');return draw()}
  let w=last?.sids||[];for(const x of Q){if(x.sids.length)w=x.sids;else x.sids=[...w]}o.items=[...o.items.filter(x=>x.title.trim()),...Q];draw();if(!smart())return;
  asking++;S.busy='t';draw();understand(t).then(P=>{store.cfg.ai=true;const n=o.items.indexOf(Q[0]);if(S.sn!==o||!P.length||n<0||Q.some(x=>x.z||!o.items.includes(x)))return;o.items.splice(n,Q.length,...P.map(x=>({...x,sids:x.sids.length?x.sids:[...Q[0].sids]})))}).catch(e=>console.warn('ai',e?.message)).finally(()=>{if(!--asking&&S.busy==='t')S.busy='';draw()})}
 /* हर मेंबर के लिए फोटो की अपनी copy, ताकि सिर्फ उसी को दिखे */
 const withPic=x=>{if(!x.pic0)return{};const m={};for(const s of x.sids)m[s]=uid();got(x.pic0).then(u=>{if(u)for(const s in m){keep(m[s],u);savePic(m[s],u,x.pt,s).catch(()=>{})}}).then(draw).catch(()=>{});return{pic:m,pt:x.pt}};
-function snapGo(shut,g){const o=S.sn;let I=o.items.filter(x=>x.title.trim()).map(x=>({title:x.title.trim(),dept:x.dept||'',sids:x.sids,pri:x.pri||'h',per:x.per||'d',rep:!!x.rep,date:x.date||day(0),due:'',...(o.url?{pic0:o.id,pt:o.t}:{})}));if(!I.length)return;if(!shut&&!g&&I.some(x=>x.sids.length)&&askWhen('snap',I.filter(x=>x.sids.length)))return;if(g)I=I.map(x=>x.sids.length?secd(x,g.k,g.rp):x);if(S.mic)AI.dic?.stop().catch(()=>{});
+function snapGo(shut,g){const o=S.sn;let I=o.items.filter(x=>x.title.trim()).map(x=>({title:x.title.trim(),dept:x.dept||'',sids:x.sids,pri:x.pri||'n',per:x.per||'d',rep:!!x.rep,date:x.date||day(0),due:'',...(o.url?{pic0:o.id,pt:o.t}:{})}));if(!I.length)return;if(!shut&&!g&&I.some(x=>x.sids.length)&&askWhen('snap',I.filter(x=>x.sids.length)))return;if(g)I=I.map(x=>x.sids.length?secd(x,g.k,g.rp):x);if(S.mic)AI.dic?.stop().catch(()=>{});
  if(o.url){keep(o.id,o.url);savePic(o.id,o.url,o.t).catch(()=>{})}const G=shut?[]:I.filter(x=>x.sids.length),N=I.filter(x=>!G.includes(x));S.sn=null;S.sheet=null;S.T=S.live='';
  undoable(G.length?(G.length>1?G.length+' काम दे दिए':'काम दे दिया')+(N.length?`, ${N.length} जमा में रखे`:''):'जमा काम में रख दिया',()=>{for(const {pic0,...x} of G)store.put('tasks',uid(),{...x,...withPic({...x,pic0}),st:{}});if(N.length)toBox(N);if(G.length)told(G)});S.tab=G.length?'h':'bx';view.off=0}
 async function ownPic(f,k){openOwn();draw();const now=Date.now(),id=uid();let url;try{url=await shrink(f)}catch{return toast('ये फोटो नहीं खुली, दूसरी खींचो')}try{await savePic(id,url,now)}catch{return toast('फोटो सेव नहीं हुई')}if(!S.ow)return;const o=S.ow;o[k==='new'?(o.a?'z':'a'):k]={id,t:now};draw()}
 /* बोला हुआ जहाँ सुधारना है वो पेज, और नया खाना सामने */
 function shown(t){S.sheet=null;S.tab=t;if(t==='add'){S.F.mode='';S.F.dp=[]}view.off=0;draw();const E=document.querySelectorAll('main textarea');E[E.length-1]?.closest('.edl').scrollIntoView({block:'center'})}
 async function think(e){const t=S.T.trim();S.T=S.live='';if(!t)return toast('पहले बोलो या लिखो');if(!S.me)return;if(S.sheet?.k==='snap')return snapTalk(t);if(S.sheet?.k==='note'){S.nx=(S.nx+' '+t).trim();return draw()}if(role()==='team'){openOwn();S.ow.title=(S.ow.title+' '+t).trim();return draw()}
- const F=S.F,base={sids:[],pri:'h',rep:false,per:'d',date:day(0),due:''},Q=L.parse(t,S.who?{...F,sids:[]}:base);if(!Q.length){toast('कुछ समझ नहीं आया, फिर से बोलो');return draw()}S.said=t;S.pick=-1;
+ const F=S.F,base={sids:[],pri:'n',rep:false,per:'d',date:day(0),due:''},Q=L.parse(t,S.who?{...F,sids:[]}:base);if(!Q.length){toast('कुछ समझ नहीं आया, फिर से बोलो');return draw()}S.said=t;S.pick=-1;
  if(S.who){toCart(Q,e);if(e)shown('add');return}
  const ids=toBox(e?Q.map(x=>({...x,e:1})):Q);if(e)shown('bx');else draw();if(!smart())return;
  asking++;S.busy='t';let P;try{P=await understand(t);store.cfg.ai=true}catch(e){failed(e)}if(!--asking&&S.busy==='t')S.busy='';

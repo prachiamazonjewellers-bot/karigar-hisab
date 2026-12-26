@@ -42,7 +42,7 @@ export function inside(kd,i,uid){const c=store.cfg;if(kd==='dep')return i;const 
 export const path=id=>{const a=[];let x=dep(id);while(x){a.unshift(short(x.name));x=dep(x.p)}return a.join(' › ')};
 /* gone = हटाया हुआ काम जिस पर कुछ हुआ था: लिस्ट में नहीं दिखता, पर हिसाब में गिना जाता है */
 /* own = मेंबर ने अपने मन से किया काम। उसी के log में title के साथ रहता है। */
-const owns=()=>once('owns',()=>{const m={};for(const [key,l] of Object.entries(store.DB.logs))if(l.own)m[l.tid]={id:l.tid,key,title:l.title||'अपना काम',dept:'',sids:[l.sid],pri:'h',per:'d',rep:false,date:l.date,due:'',st:{[l.sid]:l.s},redo:l.redo,gone:l.gone,own:true,fd:l.s==='f'&&l.ft?fmt(new Date(l.ft)):''};return m});
+const owns=()=>once('owns',()=>{const m={};for(const [key,l] of Object.entries(store.DB.logs))if(l.own)m[l.tid]={id:l.tid,key,title:l.title||'अपना काम',dept:'',sids:[l.sid],pri:'n',per:'d',rep:false,date:l.date,due:'',st:{[l.sid]:l.s},redo:l.redo,gone:l.gone,own:true,fd:l.s==='f'&&l.ft?fmt(new Date(l.ft)):''};return m});
 export const T=id=>store.DB.tasks[id]||owns()[id];
 export const putT=(id,o)=>{const w=owns()[id];if(!w)return store.put('tasks',id,o);const {st,title,redo,gone}=o,p={};if(st)p.s=st[w.sids[0]]||'n';if('title'in o)p.title=title;if('redo'in o)p.redo=redo;if('gone'in o)p.gone=gone;if(Object.keys(p).length)store.put('logs',w.key,p)};
 export const newOwn=(id,sid,o)=>store.put('logs',`${id}_${sid}_${day(0)}`,{tid:id,sid,date:day(0),own:1,s:'n',ms:Date.now(),...o});
@@ -114,7 +114,7 @@ export const idle=()=>once('idle',()=>{const T=day(0),last={},by={};for(const t 
  let h=0;for(const c of T)h=(h*31+c.charCodeAt(0))>>>0;const rnd=s=>{let x=h;for(const c of s)x=(x*33^c.charCodeAt(0))>>>0;return x};
  const P=(store.cfg.tpl||[]).map(x=>{const d=dep(x.dept);if(!d)return null;const title=tt(x,d),k=nm(title);if(live.has(k))return null;const g=last[k]?gap(last[k],T):0;if(last[k]&&g<6)return null;return{title,dept:x.dept,g,r:rnd(k)}}).filter(Boolean).sort((a,b)=>(b.g>0)-(a.g>0)||a.r-b.r);
  const used=new Set(),load=Object.fromEntries(staff().map(s=>[s.id,list(s.id,'d').length])),out=[];
- for(const x of P){let top=x.dept;while(dep(top)?.p)top=dep(top).p;if(used.has(top))continue;const o=Object.entries(by[x.dept]||{}).sort((a,b)=>b[1]-a[1])[0]?.[0],s=o||Object.entries(load).sort((a,b)=>a[1]-b[1])[0][0];if(hidden(skey(x.title,s)))continue;used.add(top);load[s]=(load[s]||0)+1;out.push({title:x.title,dept:x.dept,per:'d',pri:'h',rep:false,date:T,sids:[s],n:0,why:x.g?`${x.g} दिन से नहीं हुआ`:'काफी दिन से नहीं दिया'});if(out.length>=4)break}
+ for(const x of P){let top=x.dept;while(dep(top)?.p)top=dep(top).p;if(used.has(top))continue;const o=Object.entries(by[x.dept]||{}).sort((a,b)=>b[1]-a[1])[0]?.[0],s=o||Object.entries(load).sort((a,b)=>a[1]-b[1])[0][0];if(hidden(skey(x.title,s)))continue;used.add(top);load[s]=(load[s]||0)+1;out.push({title:x.title,dept:x.dept,per:'d',pri:'n',rep:false,date:T,sids:[s],n:0,why:x.g?`${x.g} दिन से नहीं हुआ`:'काफी दिन से नहीं दिया'});if(out.length>=4)break}
  return out});
 
 export function parse(txt,F){let last=[];return txt.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean).map(line=>{
