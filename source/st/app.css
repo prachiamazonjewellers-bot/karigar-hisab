@@ -214,3 +214,4 @@ html body #tpn{margin-top:6px;font-size:17px;font-weight:500}
 /* विभाग और काम के पतले डिब्बे, सिर्फ नाम */
 .bxg{gap:9px}html body .bxm{flex-direction:row;gap:8px;min-height:56px;padding:8px 12px;border-radius:20px}.bxm b{font-size:16px}.bxt:has(.bxe) .bxm{justify-content:flex-start;padding-right:44px;text-align:left}.bxm i{flex:none;width:9px;height:9px;border-radius:50%}html body .bxe{top:50%;right:2px;width:42px;height:42px;transform:translateY(-50%)}.bxe svg{width:18px;height:18px}
 html body .bxa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 12px;border-width:1.500px;border-radius:20px}.bxa .bxp{font-size:24px}
+#exit{z-index:999}#exit .sbox .s{margin-top:8px}

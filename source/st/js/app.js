@@ -29,7 +29,32 @@ const boss=s=>s==='manager'?'owner':'boss';
 const finish=(t,s,k)=>{const team=doer(s),T=L.T(t);L.setSt(t,s,k);store.put('logs',L.lid(t,s),{c:k==='f'&&team&&on('check')?'w':'',ft:k==='f'?Date.now():0});
  if(k==='f'){if(T.redo?.[s]){const r={...T.redo};delete r[s];L.putT(t,{redo:r})}if(team)note(boss(s),`${L.dn(man(s))} ने पूरा किया: ${T.title}`,on('check')?'ck':'h',0,'nd')}};
 const inside=id=>cloud&&!store.demo?!!cloud.role&&(cloud.role!=='team'||!!man(id)):id==='owner'?!!store.cfg.ownerPin:id==='manager'?!!store.cfg.managerPin||S.base==='owner':!!man(id);
-function draw(){if(S.me&&!inside(S.me))S.me=null;paint($('root'),screen());const d=$('dlg');paint($('dc'),sheet());
+/* Phone का back button: हर पेज की एक सीढ़ी। back दबाओ तो एक सीढ़ी पीछे, सबसे नीचे पहुँचो तो पूछता है। */
+const H={st:[{k:''},...Array.from({length:history.state?.i||0},()=>({k:'pin'}))],skip:0,ask:null,busy:false,bar:false,y:0},HOME='h||||#';
+const place=()=>{if(!S.me)return 'pin';const x=S.sheet,F=S.F||{};return [S.tab,S.tab==='p'?S.open:'',S.tab==='tr'||S.tab==='dl'?S.lv:'',S.tab==='add'?F.mode+'/'+(F.dp||[]).join():'',S.tab==='hs'?S.hs||'':''].join('|')+'#'+(x?[x.k,x.id||'',x.t||'',x.s||''].join('|'):'')+(S.sure?'#sure':'')};
+const shot=()=>({tab:S.tab,open:S.open,per:S.per,lv:S.lv,hs:S.hs,sheet:S.sheet&&!['own','snap','ai','tri'].includes(S.sheet.k)?{...S.sheet}:null,F:S.F?{mode:S.F.mode,dp:S.F.dp,from:S.F.from}:null,y:0});
+const home0=()=>({k:HOME,v:{tab:'h',open:'',per:'d',lv:'',hs:S.hs,sheet:null,F:null,y:0}}),here1=()=>({k:place(),v:shot()});
+const step=x=>{H.st.push(x);history.pushState({i:H.st.length-1},'')},jump=d=>{if(d){H.skip++;history.go(d)}};
+/* पहली बार छूते ही नीचे की सीढ़ी लगती है (Chrome बिना छुए लगी सीढ़ी को नहीं मानता) */
+const seed=()=>{if(H.st.length>1||H.ask||H.skip)return;if(S.me&&place()!==HOME)step(home0());step(here1())};
+function track(){const n=H.st.length-1;if(H.busy||H.ask||H.skip||!n)return;const k=place(),cur=H.st[n],bar=H.bar,x=here1(),deep=q=>!q.endsWith('#');
+ if(k===cur.k){cur.v={...x.v,y:cur.v?.y||0};return}
+ if(cur.v)cur.v.y=H.y;
+ if(k==='pin'||cur.k==='pin'){if(n>1){H.st=[H.st[0],{k:'pin'}];return jump(1-n)}if(k==='pin'||k===HOME)H.st[1]=x;else{H.st[1]=home0();step(x)}return}
+ const j=H.st.findIndex((q,i)=>i&&i<n&&q.k===k);if(j>0){H.st.length=j+1;H.st[j]=x;return jump(j-n)}
+ if(bar&&!deep(k)){if(k===HOME){H.st=[H.st[0],x];return jump(1-n)}H.st=[H.st[0],home0()];if(n===1)return step(x);H.st.push(x);return jump(2-n)}
+ if(deep(cur.k)&&(!deep(k)||cur.k.includes('#tri'))){H.st[n]=x;return}
+ step(x)}
+addEventListener('popstate',e=>{if(H.skip){H.skip--;return track()}const i=e.state?.i||0,n=H.st.length-1;if(H.ask)return;if(i>n){H.skip++;return history.go(n-i)}
+ if(!i){H.st.length=1;return askExit()}
+ const was=place(),x=H.st[i];H.busy=true;try{if(S.mic||S.hold)AI.dic?.stop().catch(()=>{});if(S.me){if(S.sure)S.sure=null;else if(S.sheet)A.close();H.st.length=i+1;if(x.v&&x.k!=='pin'){const {y,F,...v}=x.v;Object.assign(S,v,{sheet:v.sheet&&{...v.sheet},sure:null});if(F&&S.F)Object.assign(S.F,F)}}else H.st.length=i+1;draw()}finally{H.busy=false}
+ x.k=place();if(x.k===was)return history.back();scrollTo(0,x.v?.y||0)});
+function askExit(){const d=document.createElement('div');d.id='exit';d.className='sure';d.innerHTML='<div class="sbox" role="alertdialog" aria-label="App बंद करनी है?"><h2>App बंद करनी है?</h2><p>'+(cloud?.left?'रुको, कुछ काम अभी भेजना बाकी है। Internet आने दो।':'लॉगआउट नहीं होगा, अगली बार सीधी खुलेगी।')+'</p><button class="p f" data-x="y">हाँ, बंद करो</button><button class="s f" data-x="n">नहीं, चालू रखो</button></div>';
+ d.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-x]');if(b?.dataset.x==='y'){stay();window.close();setTimeout(()=>{const p=d.querySelector('p');if(p)p.textContent='अब back एक बार और दबाओ, app बंद हो जाएगी।'},250);return}if(b||e.target===d){d.remove();H.ask=null;seed()}});document.body.append(d);H.ask=d}
+for(const t of ['pointerup','keydown','click'])document.addEventListener(t,e=>{H.y=scrollY;seed()},true);
+addEventListener('online',()=>{if(S.link==='net')connect()});
+function draw(){try{return paintAll()}finally{track()}}
+function paintAll(){if(S.me&&!inside(S.me))S.me=null;paint($('root'),screen());const d=$('dlg');paint($('dc'),sheet());
  /* showModal नहीं: ताकि शीट खुली हो तब भी नीचे के बटन दबें */
  if(S.sn)eye();
  d.className=S.sheet?.k==='tri'?'tri':'';if(S.sheet&&!d.open){d.show();d.scrollTop=0}else if(!S.sheet&&d.open)d.close();
@@ -44,7 +69,6 @@ const undoable=(m,fn)=>{went=[];const u=store.tx(fn),W=went;toast(m,()=>{u();cal
 const calledOff=W=>{if(!cloud||store.demo||!cloud.push.ready)return;for(const [to,t,m,g] of W)cloud.push.send(to,t,'वापस ले लिया: '+m,g).catch(()=>{})};
 store.onfail=e=>toast(e?.code==='offline'?'Internet नहीं है। App बंद मत करना, internet आते ही चला जाएगा':cloud?'सेव नहीं हुआ। Internet देखो और फिर करो':'सेव नहीं हुआ। फ़ोन में जगह देखो, या app को Chrome में खोलो');
 
-/* लॉगिन याद नहीं रखा जाता: app जब भी खुले, PIN लगेगा */
 write(ME,null);
 const enter=id=>{Object.assign(S,{sug:false,dn:false,sure:null,me:id,tab:'h',per:'d',open:'',pin:'',first:'',setup:'',sheet:null,F:fresh()});view.off=0;miss=0;daily()};
 /* एक PIN = एक ही आदमी। इसी से पैनल पहचाना जाता है। */
@@ -54,13 +78,13 @@ let miss=0,until=0;
 /* Firebase से बात होने तक "खुल रहा है" दिखता है */
 const WHY={pin:'PIN गलत है, फिर से डालो',many:'बहुत बार गलत PIN। थोड़ी देर बाद डालो',net:'Internet नहीं चल रहा, फिर से डालो'};
 async function online(f){if(S.wait)return;S.wait=true;S.pin='';draw();try{const id=await f();S.wait=false;S.base=id==='owner'||id==='manager'?id:'team';enter(id);go()}catch(e){console.warn(e);S.wait=false;S.pin='';toast(WHY[e?.code]||WHY.net);draw()}}
-/* इसी tab में अभी-अभी अंदर थे? refresh होने पर वहीं लौटते हैं */
-const HERE='prachi-here',here=()=>{try{const x=JSON.parse(sessionStorage.getItem(HERE));return x&&Date.now()-x.t<30*6e4?x:null}catch{return null}};
-const stay=()=>{try{S.me&&!store.demo?sessionStorage.setItem(HERE,JSON.stringify({t:Date.now(),me:S.me,tab:S.tab,per:S.per,open:S.open})):sessionStorage.removeItem(HERE)}catch{}};
+/* 30 मिनट के अंदर लौटे तो वही पेज खुलता है, बाद में होम */
+const HERE='prachi-here',here=()=>{try{const x=JSON.parse(localStorage.getItem(HERE));return x&&Date.now()-x.t<30*6e4?x:null}catch{return null}};
+const stay=()=>{try{S.me&&!store.demo?localStorage.setItem(HERE,JSON.stringify({t:Date.now(),me:S.me,tab:S.tab,per:S.per,open:S.open})):0}catch{}};
 addEventListener('pagehide',stay);document.addEventListener('visibilitychange',()=>{if(document.hidden)stay()});setInterval(()=>{if(S.me&&!document.hidden)stay()},20000);
 const back=x=>{if(['h','p','tm','dl','at','ck','dn','hs','sg','bx'].includes(x.tab))Object.assign(S,{tab:x.tab,per:x.per||'d',open:x.open||''});if(S.tab==='sg')load()};
 async function connect(){S.link='wait';draw();try{S.link=await cloud.start(store);if(S.link==='new')store.cfg.ownerPin=null;
-  if(S.link==='ready'){const x=here();S.wait=true;draw();let id=null;try{id=await cloud.resume(!!x)}catch(e){console.warn(e)}S.wait=false;if(id&&id===x?.me){S.base=id==='owner'||id==='manager'?id:'team';enter(id);back(x)}}}catch(e){console.warn(e);S.wait=false;S.link='net'}draw()}
+  if(S.link==='ready'){const x=here();S.wait=true;draw();let id=null;try{id=await cloud.resume()}catch(e){console.warn(e);if(cloud.signed)S.link='net'}S.wait=false;if(id){S.base=id==='owner'||id==='manager'?id:'team';enter(id);if(id===x?.me)back(x)}}}catch(e){console.warn(e);S.wait=false;S.link='net'}draw()}
 function typed(v){if(S.wait)return;S.pin=v.replace(/\D/g,'').slice(0,4);if(S.pin.length<4)return;const p=S.pin,c=store.cfg;S.pin='';if(Date.now()<until)return toast('थोड़ा रुको, फिर डालो');
  if(S.setup||!c.ownerPin){if(!S.first){if(S.setup==='m'&&taken(p,'manager'))return toast('ये PIN ओनर का है, दूसरा डालो');S.first=p;return}if(p!==S.first){S.first='';return toast('दोनों PIN अलग थे, फिर से बनाओ')}
   S.first='';if(!c.ownerPin){c.ownerPin=p;store.save();S.setup='m';return}if(cloud&&!store.demo){online(()=>cloud.create(c.ownerPin,p));return}c.managerPin=p;store.save();S.base='owner';return enter('owner')}
@@ -168,7 +192,7 @@ const A={
  /* पहले बाकी काम भेज देता है, फिर नया रूप लगाकर app दोबारा खोलता है। PIN फिर से डालना होता है। */
  async update(){if(S.F.cart.length)return toast('पहले चुने हुए काम दे दो, फिर अपडेट करो');toast('अपडेट देख रहा हूँ…');const r=await fetchNew();if(r==='same')toast('App सबसे नई है · '+ver());if(r==='net')toast('अपडेट नहीं आया। Internet देखकर फिर दबाओ');if(r==='done'){if(cloud?.role)await Promise.race([cloud.idle(),new Promise(k=>setTimeout(k,5000))]).catch(()=>{});location.reload();return}draw()},demo(){undoFn=null;L.startDemo();S.first=S.pin=''},skip(){if(cloud&&!store.demo)return void online(()=>cloud.create(store.cfg.ownerPin));S.base='owner';enter('owner')},connect(){connect()},
  perm(d){if(S.me!=='owner')return;const c=store.cfg;S.shown=[...(S.shown||[]),d.k];c.perm={...c.perm,[d.k]:c.perm?.[d.k]===false};store.save()},
- out(){S.ow=null;camOff();S.sn=null;try{sessionStorage.removeItem(HERE)}catch{}if(Q.length)fire();if(cloud?.left&&!navigator.onLine)return toast('Internet आने दो, कुछ काम अभी भेजना बाकी है');undoFn=null;$('toast').hidden=true;if(store.demo&&!S.me){store.reload();if(cloud)store.cfg.ownerPin=S.link==='new'?null:'x'}if(cloud&&!store.demo)cloud.out();Object.assign(S,{me:null,base:'',setup:'',sheet:null,per:'d',tab:'h',F:fresh(),open:''});view.off=0},
+ out(){S.ow=null;camOff();S.sn=null;try{localStorage.removeItem(HERE)}catch{}if(Q.length)fire();if(cloud?.left&&!navigator.onLine)return toast('Internet आने दो, कुछ काम अभी भेजना बाकी है');undoFn=null;$('toast').hidden=true;if(store.demo&&!S.me){store.reload();if(cloud)store.cfg.ownerPin=S.link==='new'?null:'x'}if(cloud&&!store.demo)cloud.out();Object.assign(S,{me:null,base:'',setup:'',sheet:null,per:'d',tab:'h',F:fresh(),open:''});view.off=0},
  openp(d){if(S.tab!=='p')S.per='d';S.tab='p';S.open=d.id;view.off=0},per(d){A.close();S.per=d.k;if(role()==='team')S.tab='h';else if(S.tab!=='p'){S.tab='p';S.open=''}view.off=0},tab(d){A.close();S.pick=-1;S.tab=d.k;S.lv='';S.hy=0;if(d.k==='sg')load();if(d.k==='nf'&&cloud?.push.ready&&!store.demo)cloud.push.who().then(w=>{S.pn=w;draw()}).catch(()=>{});S.hs='';S.hm=0;if(d.k==='hs'&&role()!=='team')month();view.off=0;if(d.k==='nt'){if(cloud?.push.ready&&role()!=='team'&&!store.demo)cloud.push.who().then(w=>{S.pn=w;draw()}).catch(()=>{});const U=unread();S.neu=U.map(n=>n.id);for(const n of U)store.put('notes',n.id,{rd:{...n.rd,[S.me]:1}})}},off(d){view.off+=+d.n},
  flip(){A.mode({k:document.documentElement.classList.contains('dark')?'light':'dark'})},mode(d){try{d.k?localStorage.setItem('prachi-mode',d.k):localStorage.removeItem('prachi-mode')}catch{}__mode()},
  punch(){const s=S.me,l=L.punches(s).at(-1),i=l?.k==='i',ms=Date.now(),id=uid();if(l?.k==='o')return toast('आज की हाज़िरी लग चुकी है');store.put('att',id,{sid:s,date:day(0),k:i?'o':'i',ms,t:L.clock(ms)});toast((i?'OUT लग गया ':'IN लग गया ')+L.clock(ms),()=>store.del('att',id))},
@@ -237,7 +261,7 @@ S.tpv=x=>x.kd==='var'?(([d,n])=>dep(d)?.v?.[+n])(x.i.split('|')):x.kd==='tpl'?(y
 const TOP=new Set(['fdep','tab','openp','per','out','demo','skip','hs','dp','fback','fmode','compose','opt','newrep','giveto','sngo']);
 let swiped=false;
 document.addEventListener('click',e=>{if(swiped){swiped=false;e.preventDefault();return}if(e.target===$('veil')){A.close();return draw()}
- const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,me=S.me;if(a==='mic')return;A[a](b.dataset);TOP.has(a)||me!==S.me?go():draw();if(a==='ai')$('ait')?.focus();if(a==='eon'){const f=(S.sheet?$('dlg'):$('root')).querySelector(`[data-et="${b.dataset.l}"][data-i="${b.dataset.i}"]`);f?.focus();f?.setSelectionRange(f.value.length,f.value.length)}});
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,me=S.me;if(a==='mic')return;H.bar=!!b.closest('#bn,.dw');A[a](b.dataset);TOP.has(a)||me!==S.me?go():draw();if(a==='ai')$('ait')?.focus();if(a==='eon'){const f=(S.sheet?$('dlg'):$('root')).querySelector(`[data-et="${b.dataset.l}"][data-i="${b.dataset.i}"]`);f?.focus();f?.setSelectionRange(f.value.length,f.value.length)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sure){S.sure=null;return draw()}if(e.key==='Escape'&&S.sheet){A.close();draw()}
  if(e.key==='Enter'&&'et'in e.target.dataset){e.preventDefault();e.target.blur();A.eok({l:e.target.dataset.et,i:e.target.dataset.i});draw()}});
 
@@ -297,7 +321,7 @@ document.addEventListener('keydown',e=>{if(!S.me&&/^\d$/.test(e.key))$('pin')?.f
 let due=0;addEventListener('data',()=>{if(!due)due=setTimeout(()=>{due=0;draw()},60)});
 let today=day(0);setInterval(()=>{if(day(0)!==today){today=day(0);S.F.date=today;purge();tidy();draw()}},60000);
 
-if(cloud){addEventListener('kicked',()=>{S.sheet=null;S.me=null;toast('PIN बदल गया है। नया PIN डालो');draw()});connect()}
+if(cloud){addEventListener('kicked',e=>{stay();S.sheet=null;S.me=null;if(e.detail)toast('PIN बदल गया है। नया PIN डालो');else{S.link='net';setTimeout(()=>{if(S.link==='net')connect()},4000)}draw()});connect()}
 if(!cloud){const x=here();if(x&&inside(x.me)){S.base=x.me==='owner'||x.me==='manager'?x.me:'team';enter(x.me);back(x)}}
 draw();
 start(()=>{wire();daily();draw()});
