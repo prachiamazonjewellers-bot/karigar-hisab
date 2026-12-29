@@ -4,7 +4,7 @@
 import {store} from './store.js';
 import * as L from './logic.js';
 import {AI,smart} from './ai.js';
-import {pic,DAYS} from './photos.js';
+import {pic,thumbOf,DAYS} from './photos.js';
 import {line} from './words.js';
 import {upd} from './update.js';
 import {cloud} from './cloud.js';
@@ -42,7 +42,7 @@ const ic3=k=>svg('<circle cx="12" cy="12" r="9"/>'+(k==='f'?'<path d="M7.500 12.
 const tri=(k,x,n)=>`<div class="tb3" role="group" aria-label="${esc(n)}: कहाँ तक हुआ">${S3.map(([q,w])=>`<button class="${q===(k==='b'?'h':k)?'on':''}" aria-pressed="${q===(k==='b'?'h':k)}" data-a="st3" ${x} data-k="${q}">${ic3(q)}${w}</button>`).join('')}</div>`;
 /* काम की फोटो: ओनर की खींची, नहीं तो काम के बाद या पहले वाली। फोटो न हो तो विभाग के रंग का डिब्बा, जिसे काम करना है वो दबाकर फोटो ले सकता है। */
 const TINT=['#e08a00','#007aff','#2ba84a','#a04fd0','#e8365a','#2597ac'];
-const thumb=(t,s,still)=>{const l=log(t,s),i=tpic(t,s)||l.z?.id||l.a?.id,u=(i&&pic(i))||(i?'':l.p),x=`data-t="${esc(t.id)}" data-s="${esc(s)}"`;const im=u?`<img decoding="async" alt="" src="${esc(u)}">`:CAM;return still?`<span class="phx" data-a="foto" ${x}>${im}</span>`:`<button class="phx" data-a="foto" ${x} aria-label="${esc(t.title)}: फोटो">${im}</button>`};
+const thumb=(t,s,still)=>{const l=log(t,s),i=tpic(t,s)||l.z?.id||l.a?.id,u=(i&&thumbOf(i))||(i?'':l.p),x=`data-t="${esc(t.id)}" data-s="${esc(s)}"`;const im=u?`<img decoding="async" alt="" src="${esc(u)}">`:CAM;return still?`<span class="phx" data-a="foto" ${x}>${im}</span>`:`<button class="phx" data-a="foto" ${x} aria-label="${esc(t.title)}: फोटो">${im}</button>`};
 /* चुनकर हटाना (ओनर, मैनेजर): चुना हुआ डिब्बा */
 const pkc=id=>S.pk?S.pk.includes(id)?' pk0 pks':' pk0':'';
 /* काम के नोट */

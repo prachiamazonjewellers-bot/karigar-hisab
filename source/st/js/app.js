@@ -4,7 +4,7 @@ import * as L from './logic.js';
 import {cloud} from './cloud.js';
 import {when as ver,upd,look,run as fetchNew} from './update.js';
 import {vib,S,crew,doer,waits,fresh,draft,screen,sheet,sendBox,esc,role,can,box,on,unread,ideas} from './ui.js';
-import {savePic,purge,shrink,got,hold as keep} from './photos.js';
+import {savePic,purge,shrink,got,wipe,hold as keep} from './photos.js';
 import {AI,start,understand,newIdeas,smart,tryKey} from './ai.js';
 const $=i=>document.getElementById(i),ME='prachi-staff-me',{day,staff,man,dep,kids,view}=L;
 
@@ -199,7 +199,7 @@ const A={
  /* पहले बाकी काम भेज देता है, फिर नया रूप लगाकर app दोबारा खोलता है। PIN फिर से डालना होता है। */
  async update(){if(S.F.cart.length)return toast('पहले चुने हुए काम दे दो, फिर अपडेट करो');toast('अपडेट देख रहा हूँ…');const r=await fetchNew();if(r==='same')toast('App सबसे नई है · '+ver());if(r==='net')toast('अपडेट नहीं आया। Internet देखकर फिर दबाओ');if(r==='done'){if(cloud?.role)await Promise.race([cloud.idle(),new Promise(k=>setTimeout(k,5000))]).catch(()=>{});location.reload();return}draw()},demo(){undoFn=null;L.startDemo();S.first=S.pin=''},skip(){if(cloud&&!store.demo)return void online(()=>cloud.create(store.cfg.ownerPin));S.base='owner';enter('owner')},connect(){connect()},
  perm(d){if(S.me!=='owner')return;const c=store.cfg;S.shown=[...(S.shown||[]),d.k];c.perm={...c.perm,[d.k]:c.perm?.[d.k]===false};store.save()},
- out(){S.ow=null;camOff();S.sn=null;try{localStorage.removeItem(HERE)}catch{}if(Q.length)fire();if(cloud?.left&&!navigator.onLine)return toast('Internet आने दो, कुछ काम अभी भेजना बाकी है');undoFn=null;$('toast').hidden=true;if(store.demo&&!S.me){store.reload();if(cloud)store.cfg.ownerPin=S.link==='new'?null:'x'}if(cloud&&!store.demo)cloud.out();Object.assign(S,{me:null,base:'',setup:'',sheet:null,per:'d',tab:'h',F:fresh(),open:''});view.off=0},
+ out(){S.ow=null;camOff();S.sn=null;try{localStorage.removeItem(HERE)}catch{}if(Q.length)fire();if(cloud?.left&&!navigator.onLine)return toast('Internet आने दो, कुछ काम अभी भेजना बाकी है');undoFn=null;$('toast').hidden=true;if(store.demo&&!S.me){store.reload();if(cloud)store.cfg.ownerPin=S.link==='new'?null:'x'}if(cloud&&!store.demo){cloud.out();wipe()}Object.assign(S,{me:null,base:'',setup:'',sheet:null,per:'d',tab:'h',F:fresh(),open:''});view.off=0},
  openp(d){if(S.tab!=='p')S.per='d';S.tab='p';S.open=d.id;view.off=0},per(d){A.close();if(role()==='team'&&d.k==='r'){S.per='d';S.tab='rj';view.off=0;return}S.per=d.k;if(role()==='team')S.tab='h';else if(S.tab!=='p'){S.tab='p';S.open=''}view.off=0},tab(d){A.close();S.pick=-1;S.tab=d.k;if(d.k==='h'){S.per='d';S.hw=''}S.lv='';S.hy=0;if(d.k==='sg')load();if(d.k==='nf'&&cloud?.push.ready&&!store.demo)cloud.push.who().then(w=>{S.pn=w;draw()}).catch(()=>{});S.hs='';S.hm=0;if(d.k==='hs'&&role()!=='team')month();view.off=0;if(d.k==='nt'){if(cloud?.push.ready&&role()!=='team'&&!store.demo)cloud.push.who().then(w=>{S.pn=w;draw()}).catch(()=>{});const U=unread();S.neu=U.map(n=>n.id);for(const n of U)store.put('notes',n.id,{rd:{...n.rd,[S.me]:1}})}},off(d){view.off+=+d.n},
  vib(){vib.on=!vib.on;try{localStorage.setItem('prachi-vib',vib.on?'1':'0')}catch{}hap(30);toast(vib.on?'वाइब्रेशन चालू':'वाइब्रेशन बंद')},flip(){A.mode({k:document.documentElement.classList.contains('dark')?'light':'dark'})},mode(d){try{d.k?localStorage.setItem('prachi-mode',d.k):localStorage.removeItem('prachi-mode')}catch{}__mode()},
  punch(){const s=S.me,l=L.punches(s).at(-1),i=l?.k==='i',ms=Date.now(),id=uid();if(l?.k==='o')return toast('आज की हाज़िरी लग चुकी है');store.put('att',id,{sid:s,date:day(0),k:i?'o':'i',ms,t:L.clock(ms)});toast((i?'OUT लग गया ':'IN लग गया ')+L.clock(ms),()=>store.del('att',id))},
@@ -336,7 +336,7 @@ document.addEventListener('keydown',e=>{if(!S.me&&/^\d$/.test(e.key))$('pin')?.f
 let due=0;addEventListener('data',()=>{if(!due)due=setTimeout(()=>{due=0;draw()},60)});
 let today=day(0);setInterval(()=>{if(day(0)!==today){today=day(0);S.F.date=today;purge();tidy();draw()}},60000);
 
-if(cloud){addEventListener('kicked',e=>{stay();S.sheet=null;S.me=null;if(e.detail)toast('PIN बदल गया है। नया PIN डालो');else{S.link='net';setTimeout(()=>{if(S.link==='net')connect()},4000)}draw()});connect()}
+if(cloud){addEventListener('kicked',e=>{stay();S.sheet=null;S.me=null;if(e.detail)wipe(),toast('PIN बदल गया है। नया PIN डालो');else{S.link='net';setTimeout(()=>{if(S.link==='net')connect()},4000)}draw()});connect()}
 if(!cloud){const x=here();if(x&&inside(x.me)){S.base=x.me==='owner'||x.me==='manager'?x.me:'team';enter(x.me);back(x)}}
 draw();
 start(()=>{wire();daily();draw()});

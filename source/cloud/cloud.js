@@ -120,7 +120,7 @@ export const cloud={
  /* एक बार PIN डाला तो phone याद रखता है, जब तक खुद लॉगआउट न दबाओ या ओनर PIN न बदले। Internet अटके तो logout नहीं करता। */
  async resume(){await auth.authStateReady();const u=auth.currentUser;return u?this.enter(u,true):null},get signed(){return !!auth?.currentUser},
  async enter(user,keep){const u=await timed(getDocFromServer(doc(fs,'users',user.uid)),15000).catch(()=>{throw{code:'net'}});if(!u.exists()){signOut(auth).catch(()=>{});throw{code:'pin'}}
-  clean();me={...u.data(),uid:user.uid};try{if(me.role==='owner')await timed(readPins(),15000);await timed(listen(),25000);ready=true}catch(e){await out(true,keep);throw{code:'net'}}
+  clean();me={...u.data(),uid:user.uid};try{await Promise.all([me.role==='owner'&&timed(readPins(),15000),timed(listen(),25000)]);ready=true}catch(e){await out(true,keep);throw{code:'net'}}
   if(me.role!=='team')setTimeout(sweep,4000);setTimeout(pushInit,600);return me.sid},
  /* पहली बार: ओनर का खाता, फिर सारे विभाग और काम की लिस्ट */
  async create(owner,manager){const [m,p]=await cred(owner);let r;try{r=await createUserWithEmailAndPassword(auth,m,p)}catch(e){if(e.code!=='auth/email-already-in-use')throw e;r=await signInWithEmailAndPassword(auth,m,p)}
